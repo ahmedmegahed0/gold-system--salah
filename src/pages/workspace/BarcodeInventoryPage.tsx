@@ -232,7 +232,7 @@ export function BarcodeInventoryPage() {
                 <div class="top-half">
                   <div style="position: relative; display: flex; justify-content: center; width: 100%;">
                     <img src="${printData.imageBase64}" class="barcode-img" style="margin-bottom: 0px; max-height: 7.5mm;" />
-                    <div dir="ltr" style="position: absolute; bottom: 0; background: white; font-size: 8.5pt; font-weight: 900; line-height: 1; padding: 0 2px; letter-spacing: 0.5px;">${printData.barcode}</div>
+                    <div dir="ltr" style="position: absolute; bottom: 0; background: white; font-size: 7.5pt; font-weight: 900; line-height: 1; padding: 0 2px;">${printData.barcode}</div>
                   </div>
                   <div dir="ltr" style="font-size: 7.5pt; font-weight: 900; margin-top: 2px;">${itemWeight}g | ${itemKarat}K</div>
                 </div>
@@ -309,7 +309,7 @@ export function BarcodeInventoryPage() {
               <div class="top-half">
                 <div style="position: relative; display: flex; justify-content: center; width: 100%;">
                   <img src="${tagData.imageBase64}" class="barcode-img" style="margin-bottom: 0px; max-height: 7.5mm;" />
-                  <div dir="ltr" style="position: absolute; bottom: 0; background: white; font-size: 8.5pt; font-weight: 900; line-height: 1; padding: 0 2px; letter-spacing: 0.5px;">${tagData.barcode}</div>
+                  <div dir="ltr" style="position: absolute; bottom: 0; background: white; font-size: 7.5pt; font-weight: 900; line-height: 1; padding: 0 2px;">${tagData.barcode}</div>
                 </div>
                 <div dir="ltr" style="font-size: 7.5pt; font-weight: 900; margin-top: 2px;">${itemWeight}g | ${itemKarat}K</div>
               </div>
