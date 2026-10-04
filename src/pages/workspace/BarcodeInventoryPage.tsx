@@ -230,8 +230,11 @@ export function BarcodeInventoryPage() {
               <div class="printable-area left-box">
                 <!-- النصف العلوي: الباركود مقلوب للطي -->
                 <div class="top-half">
-                  <img src="${printData.imageBase64}" class="barcode-img" style="margin-bottom: 2px; max-height: 7.5mm;" />
-                  <div dir="ltr" style="font-size: 7.5pt; font-weight: 900; margin-top: 1px;">${itemWeight}g | ${itemKarat}K</div>
+                  <div style="position: relative; display: flex; justify-content: center; width: 100%;">
+                    <img src="${printData.imageBase64}" class="barcode-img" style="margin-bottom: 0px; max-height: 7.5mm;" />
+                    <div dir="ltr" style="position: absolute; bottom: 0; background: white; font-size: 8.5pt; font-weight: 900; line-height: 1; padding: 0 2px; letter-spacing: 0.5px;">${printData.barcode}</div>
+                  </div>
+                  <div dir="ltr" style="font-size: 7.5pt; font-weight: 900; margin-top: 2px;">${itemWeight}g | ${itemKarat}K</div>
                 </div>
                 
                 <!-- النصف السفلي: التفاصيل عدل -->
@@ -304,8 +307,11 @@ export function BarcodeInventoryPage() {
           return `
             <div class="printable-area ${sideClass}">
               <div class="top-half">
-                <img src="${tagData.imageBase64}" class="barcode-img" style="margin-bottom: 2px; max-height: 7.5mm;" />
-                <div dir="ltr" style="font-size: 7.5pt; font-weight: 900; margin-top: 1px;">${itemWeight}g | ${itemKarat}K</div>
+                <div style="position: relative; display: flex; justify-content: center; width: 100%;">
+                  <img src="${tagData.imageBase64}" class="barcode-img" style="margin-bottom: 0px; max-height: 7.5mm;" />
+                  <div dir="ltr" style="position: absolute; bottom: 0; background: white; font-size: 8.5pt; font-weight: 900; line-height: 1; padding: 0 2px; letter-spacing: 0.5px;">${tagData.barcode}</div>
+                </div>
+                <div dir="ltr" style="font-size: 7.5pt; font-weight: 900; margin-top: 2px;">${itemWeight}g | ${itemKarat}K</div>
               </div>
               <div class="bottom-half">
                 <div style="font-size: 11pt; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 4px; margin-top: 2mm;">ليلة القدر</div>
