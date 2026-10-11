@@ -148,7 +148,16 @@ export const BullionInvoicesPage: React.FC = () => {
   const filteredInvoices = useMemo(() => {
     let list = invoices.filter(inv => inv.status === activeTab);
     if (searchTerm) {
-      list = list.filter((inv) => inv.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()));
+      const searchLower = searchTerm.toLowerCase();
+      list = list.filter((inv) => {
+        const matchesInvoiceNumber = inv.invoiceNumber.toLowerCase().includes(searchLower);
+        const customer = inv.customer as any;
+        const customerPhone = customer?.phone || customer?.phoneNumber || '';
+        const matchesPhone = customerPhone.toLowerCase().includes(searchLower);
+        const customerName = customer?.fullName || customer?.name || '';
+        const matchesName = customerName.toLowerCase().includes(searchLower);
+        return matchesInvoiceNumber || matchesPhone || matchesName;
+      });
     }
     return list;
   }, [invoices, searchTerm, activeTab]);
@@ -185,7 +194,7 @@ export const BullionInvoicesPage: React.FC = () => {
               <button onClick={() => setActiveTab('CANCELLED')} className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${activeTab === 'CANCELLED' ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'}`}>فواتير ملغاة</button>
             </div>
             <div className="relative w-full sm:w-64">
-              <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="بحث برقم الفاتورة..." className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'}`} />
+              <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="بحث برقم الفاتورة أو الاسم أو الهاتف..." className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'}`} />
               <Search size={16} className={`absolute top-2.5 text-gray-400 ${isRtl ? 'right-3' : 'left-3'}`} />
             </div>
           </div>
