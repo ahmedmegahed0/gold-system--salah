@@ -202,13 +202,16 @@ export const ScrapSalesCounterPage: React.FC = () => {
           invoiceNumber={invoiceNumber || ''}
           date={dateStr}
           customerName={customerName}
+          customerPhone={selectedCustomer?.phoneNumber || ''}
+          customerAddress={selectedCustomer?.country || (selectedCustomer as any)?.address || ''}
           sellerName={actionByName}
           totalAmount={successInvoice.totalPrice || 0}
           items={[{
-            name: 'شراء ذهب كسر',
-            karat: successInvoice.karat,
+            name: `ذهب كسر عيار ${successInvoice.karat || 21}`,
+            karat: successInvoice.karat || '---',
             weight: successInvoice.weight || 0,
-            price: successInvoice.totalPrice || 0
+            price: successInvoice.totalPrice || 0,
+            pricePerGram: successInvoice.goldPriceToday || (successInvoice.weight && successInvoice.totalPrice ? Math.round(successInvoice.totalPrice / successInvoice.weight) : 0)
           }]}
         />
       </div>

@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
-
+import React, { useState, useEffect, useMemo } from 'react';
 import { PaperInvoiceLayout } from '../../components/print/PaperInvoiceLayout';
 import { useTranslation } from 'react-i18next';
-import { 
-  FileText, 
-  Search, 
-  Loader2, 
-  AlertCircle, 
+import {
+  FileText,
+  Search,
+  Loader2,
+  AlertCircle,
   Calendar,
+  CheckCircle2,
+  XCircle,
+  Eye,
+  X,
   User,
+  Printer,
   Edit2,
   Save,
-  X,
-  Eye,
-  Printer,
   ChevronLeft,
-  ChevronRight,
-  Ban
+  ChevronRight
 } from 'lucide-react';
 import { useAuth } from '../../core/context/AuthContext';
 import { ScrapInvoiceService } from '../../services/scrap-invoice.service';
@@ -79,7 +79,7 @@ const EditScrapInvoiceModal: React.FC<{
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (invoice) {
       setFormData({
         karat: invoice.karat,
@@ -135,58 +135,50 @@ const EditScrapInvoiceModal: React.FC<{
               <option value={18}>18K</option>
             </select>
           </div>
+          <div>
+            <label className="block text-sm font-bold text-charcoal mb-2">الوزن (جرام)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={formData.weight ?? ''}
+              onChange={(e) => setFormData({ ...formData, weight: parseFloat(e.target.value) || 0 })}
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold"
+              dir="ltr"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-bold text-charcoal mb-2">الوزن</label>
-            <div className="relative">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={formData.weight ?? ''}
-                onChange={(e) => setFormData({ ...formData, weight: e.target.value as any })}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold pr-8"
-              />
-              <span className="absolute left-3 top-3.5 text-gray-400 text-sm">g</span>
-            </div>
+            <label className="block text-sm font-bold text-charcoal mb-2">سعر الجرام اليوم (ج.م)</label>
+            <input
+              type="number"
+              min="0"
+              value={formData.goldPriceToday ?? ''}
+              onChange={(e) => setFormData({ ...formData, goldPriceToday: parseFloat(e.target.value) || 0 })}
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold"
+              dir="ltr"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-charcoal mb-2">المصنعية للجرام (ج.م)</label>
+            <input
+              type="number"
+              min="0"
+              value={formData.makingChargesPerGram ?? ''}
+              onChange={(e) => setFormData({ ...formData, makingChargesPerGram: parseFloat(e.target.value) || 0 })}
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold"
+              dir="ltr"
+            />
           </div>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-bold text-charcoal mb-2">سعر جرام الكسر اليوم</label>
-          <input
-            type="number"
-            min="0"
-            value={formData.goldPriceToday ?? ''}
-            onChange={(e) => setFormData({ ...formData, goldPriceToday: e.target.value as any })}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold text-center"
-            dir="ltr"
-          />
-        </div>
-
-        <div className="mb-4">
-          <label className="block text-sm font-bold text-charcoal mb-2">مصنعية الجرام (إن وجدت)</label>
-          <input
-            type="number"
-            min="0"
-            value={formData.makingChargesPerGram ?? ''}
-            onChange={(e) => setFormData({ ...formData, makingChargesPerGram: e.target.value as any })}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold text-center"
-            dir="ltr"
-          />
-        </div>
-
-        <div className="p-3 bg-blue-50 text-blue-700 rounded-xl text-sm font-bold text-center border border-blue-100">
-          سيتم إعادة حساب السعر الكلي آلياً عند حفظ التعديلات
-        </div>
-
-        <div className="flex gap-3 pt-4 border-t border-gray-100">
+        <div className="flex gap-4 pt-4 border-t border-gray-100">
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 py-3.5 bg-gold hover:bg-[#b59540] text-white font-bold rounded-xl transition-all shadow-sm hover:shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 py-3.5 bg-theme-scrap hover:bg-theme-scrap/90 text-white font-bold rounded-xl shadow-sm hover:shadow-md disabled:opacity-50 flex items-center justify-center gap-2 transition-all"
           >
             {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
             حفظ التعديلات
@@ -204,21 +196,22 @@ const EditScrapInvoiceModal: React.FC<{
   );
 };
 
+/* ──────────────────────────────────────────────
+   MAIN COMPONENT
+   ────────────────────────────────────────────── */
 export const ScrapInvoicesPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isRtl = i18n.language.startsWith('ar');
   const { user } = useAuth();
-  
+
   const [invoices, setInvoices] = useState<ScrapInvoice[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'COMPLETED' | 'CANCELLED'>('COMPLETED');
   const [searchTerm, setSearchTerm] = useState('');
-  const [customerNameFilter, setCustomerNameFilter] = useState('');
-  const [customerPhoneFilter, setCustomerPhoneFilter] = useState('');
-  const [editingInvoice, setEditingInvoice] = useState<ScrapInvoice | null>(null);
   const [viewingInvoice, setViewingInvoice] = useState<ScrapInvoice | null>(null);
-  const [cancelingInvoice, setCancelingInvoice] = useState<ScrapInvoice | null>(null);
+  const [editingInvoice, setEditingInvoice] = useState<ScrapInvoice | null>(null);
+  const [cancelConfirmInvoice, setCancelConfirmInvoice] = useState<ScrapInvoice | null>(null);
   const [isCanceling, setIsCanceling] = useState(false);
 
   // Pagination State
@@ -226,34 +219,62 @@ export const ScrapInvoicesPage: React.FC = () => {
   const ITEMS_PER_PAGE = 8;
 
   const fetchInvoices = async () => {
-    setLoading(true);
+    setIsLoading(true);
     setError(null);
     try {
       const data = await ScrapInvoiceService.getScrapInvoices({
         status: activeTab,
-        customerName: customerNameFilter || undefined,
-        customerPhone: customerPhoneFilter || undefined
       });
       setInvoices(data);
     } catch (err: any) {
       setError(err.response?.data?.message || 'حدث خطأ أثناء جلب فواتير الكسر');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
-  // Allowed for both OWNER and EMPLOYEE
-
   useEffect(() => {
     fetchInvoices();
-  }, [activeTab, customerNameFilter, customerPhoneFilter]);
+  }, [activeTab]);
+
+  const filteredInvoices = useMemo(() => {
+    let list = invoices.filter(inv => {
+      const status = inv.status || 'COMPLETED';
+      return activeTab === 'COMPLETED' ? status !== 'CANCELLED' : status === 'CANCELLED';
+    });
+    if (searchTerm) {
+      const searchLower = searchTerm.toLowerCase();
+      list = list.filter((inv) => {
+        const invoiceNum = (inv.invoiceNumber || inv._id || inv.id || '').toLowerCase();
+        const matchesInvoiceNumber = invoiceNum.includes(searchLower);
+        const customer = inv.customer as any;
+        const customerPhone = customer?.phoneNumber || customer?.phone || '';
+        const matchesPhone = customerPhone.toLowerCase().includes(searchLower);
+        const customerName = (typeof customer === 'object' ? customer?.fullName : (typeof customer === 'string' ? customer : '')) || '';
+        const matchesName = customerName.toLowerCase().includes(searchLower);
+        return matchesInvoiceNumber || matchesPhone || matchesName;
+      });
+    }
+    return list;
+  }, [invoices, searchTerm, activeTab]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, activeTab]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / ITEMS_PER_PAGE));
+  const currentInvoices = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredInvoices.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [filteredInvoices, currentPage]);
 
   const handleCancelInvoice = async () => {
-    if (!cancelingInvoice) return;
+    if (!cancelConfirmInvoice) return;
     setIsCanceling(true);
     try {
-      await ScrapInvoiceService.cancelScrapInvoice(cancelingInvoice._id || cancelingInvoice.id || '');
-      setCancelingInvoice(null);
+      await ScrapInvoiceService.cancelScrapInvoice(cancelConfirmInvoice._id || cancelConfirmInvoice.id || '');
+      setCancelConfirmInvoice(null);
+      setViewingInvoice(null);
       fetchInvoices();
     } catch (err: any) {
       setError(err.response?.data?.message || 'حدث خطأ أثناء إلغاء الفاتورة');
@@ -262,360 +283,278 @@ export const ScrapInvoicesPage: React.FC = () => {
     }
   };
 
-  const filteredInvoices = invoices.filter(inv => {
-    if (!searchTerm) return true;
-    const term = searchTerm.toLowerCase();
-    const customerName = (inv.customer && typeof inv.customer === 'object') ? inv.customer.fullName : inv.customer;
-    return (
-      (inv.invoiceNumber && inv.invoiceNumber.toLowerCase().includes(term)) ||
-      (customerName && typeof customerName === 'string' && customerName.toLowerCase().includes(term)) ||
-      (inv._id && inv._id.toLowerCase().includes(term)) ||
-      (inv.id && inv.id.toLowerCase().includes(term))
-    );
-  });
-
-  // Reset page when search changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, activeTab]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / ITEMS_PER_PAGE));
-  const currentInvoices = React.useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredInvoices.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filteredInvoices, currentPage]);
-
   return (
     <div className="space-y-6 relative">
       <div className={viewingInvoice ? 'print:hidden' : ''}>
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-charcoal flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-theme-scrap/10 text-theme-scrap">
-              <FileText size={24} />
-            </div>
-            سجل فواتير الكسر
-          </h1>
-          <p className="text-gray-400 text-sm mt-1 mr-14">
-            مراجعة كافة عمليات الشراء وإيصالات ذهب الكسر المسجلة بالخزنة.
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="flex items-center gap-3 p-4 bg-red-50 text-red-600 rounded-xl border border-red-100">
-          <AlertCircle size={18} />
-          <span className="text-sm font-medium">{error}</span>
-        </div>
-      )}
-
-      {/* Filter & Table Container */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-        {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 bg-gray-50/30 px-6 py-4 gap-4">
-          <div className="flex p-1 bg-gray-100/80 rounded-lg">
-            <button
-              onClick={() => setActiveTab('COMPLETED')}
-              className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${
-                activeTab === 'COMPLETED' ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
-              }`}
-            >
-              مكتملة
-            </button>
-            <button
-              onClick={() => setActiveTab('CANCELLED')}
-              className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${
-                activeTab === 'CANCELLED' ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
-              }`}
-            >
-              ملغاة
-            </button>
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-charcoal flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-theme-scrap/10 text-theme-scrap">
+                <FileText size={24} />
+              </div>
+              فواتير الكسر
+            </h1>
+            <p className="text-gray-400 text-sm mt-1 mr-14">
+              إدارة فواتير بيع الذهب الكسر وعرض تفاصيلها
+            </p>
           </div>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <div className="relative w-full sm:w-48">
-              <input
-                type="text"
-                value={customerNameFilter}
-                onChange={(e) => setCustomerNameFilter(e.target.value)}
-                placeholder="البحث باسم العميل"
-                className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${
-                  isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'
-                }`}
-              />
-              <Search size={16} className={`absolute top-2.5 text-gray-400 ${isRtl ? 'right-3' : 'left-3'}`} />
+        </div>
+
+        {error && (
+          <div className="flex items-center gap-3 p-4 bg-red-50 text-red-600 rounded-xl border border-red-100">
+            <AlertCircle size={18} />
+            <span className="text-sm font-medium">{error}</span>
+          </div>
+        )}
+
+        {/* Filter & Table Container */}
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          {/* Toolbar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 bg-gray-50/30 px-6 py-4 gap-4">
+            <div className="flex p-1 bg-gray-100/80 rounded-lg">
+              <button
+                onClick={() => setActiveTab('COMPLETED')}
+                className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${activeTab === 'COMPLETED' ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
+                  }`}
+              >
+                فواتير مكتملة
+              </button>
+              <button
+                onClick={() => setActiveTab('CANCELLED')}
+                className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${activeTab === 'CANCELLED' ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
+                  }`}
+              >
+                فواتير ملغاة
+              </button>
             </div>
-            <div className="relative w-full sm:w-48">
-              <input
-                type="text"
-                value={customerPhoneFilter}
-                onChange={(e) => setCustomerPhoneFilter(e.target.value)}
-                placeholder="البحث برقم الهاتف"
-                className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${
-                  isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'
-                }`}
-              />
-              <Search size={16} className={`absolute top-2.5 text-gray-400 ${isRtl ? 'right-3' : 'left-3'}`} />
-            </div>
-            <div className="relative w-full sm:w-48">
+            <div className="relative w-full sm:w-64">
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="ابحث برقم الفاتورة..."
-                className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${
-                  isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'
-                }`}
+                placeholder="بحث برقم الفاتورة أو الاسم أو الهاتف..."
+                className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'
+                  }`}
               />
               <Search size={16} className={`absolute top-2.5 text-gray-400 ${isRtl ? 'right-3' : 'left-3'}`} />
             </div>
           </div>
-        </div>
 
-        {/* Data Table */}
-        <div className="overflow-x-auto">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
-              <Loader2 size={32} className="animate-spin text-gold" />
-              <span className="font-medium text-sm">جاري تحميل الفواتير...</span>
-            </div>
-          ) : filteredInvoices.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-24 text-gray-400">
-              <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
-                <FileText size={28} />
+          {/* Data Table */}
+          <div className="overflow-x-auto">
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+                <Loader2 size={32} className="animate-spin text-gold" />
+                <span className="font-medium text-sm">جاري التحميل...</span>
               </div>
-              <p className="font-medium">لا توجد فواتير مطابقة لبحثك.</p>
-            </div>
-          ) : (
-            <table className={`w-full text-base ${isRtl ? 'text-right' : 'text-left'}`}>
-              <thead className="bg-gray-50/70 text-gray-400 border-b border-gray-100">
-                <tr>
-                  <th className="px-6 py-4 font-semibold">رقم الفاتورة</th>
-                  <th className="px-6 py-4 font-semibold">تاريخ البيع</th>
-                  <th className="px-6 py-4 font-semibold">العميل المشتري</th>
-                  <th className="px-6 py-4 font-semibold text-center">العيار</th>
-                  <th className="px-6 py-4 font-semibold text-center">الوزن الصافي الكلي (ج)</th>
-                  <th className="px-6 py-4 font-semibold text-center">المصنعية للجرام</th>
-                  <th className="px-6 py-4 font-semibold">المبلغ المستلم</th>
-                  <th className="px-6 py-4 font-semibold">المسؤول</th>
-                  <th className="px-6 py-4 font-semibold text-center">إجراءات</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {currentInvoices.map((inv, index) => {
-                  const isCancelled = inv.status === 'CANCELLED';
-                  return (
-                  <tr key={inv._id || inv.id} className={`${isCancelled ? 'bg-red-50/50 opacity-75' : index % 2 === 0 ? 'bg-white' : 'bg-[#f4f7f4]'} hover:bg-gold/[0.05] transition-colors group border-b border-gray-100 last:border-0`}>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1">
-                        <button 
-                          onClick={() => setViewingInvoice(inv)}
-                          className={`font-black px-3 py-1.5 rounded text-base whitespace-nowrap inline-block w-fit cursor-pointer hover:bg-gray-200 transition-colors ${isCancelled ? 'bg-red-100 text-red-700 line-through' : 'bg-gray-50 text-charcoal'}`} 
-                          dir="ltr"
-                        >
-                          #{inv.invoiceNumber || (inv._id || inv.id)?.substring(0,8).toUpperCase()}
-                        </button>
-                        {isCancelled && <span className="text-xs font-bold text-red-500">ملغاة</span>}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5 text-gray-500 text-sm font-semibold" dir="ltr">
-                        <Calendar size={14} />
-                        {new Date(inv.createdAt).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-US')}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg border border-blue-100/50">
-                        <User size={14} />
-                        <span className="font-bold text-sm">{(inv.customer && typeof inv.customer === 'object') ? inv.customer.fullName : '---'}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-gray-100 text-gray-600 px-2 py-1 rounded-md text-sm font-black border border-gray-200" dir="ltr">
-                        {inv.karat}K
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg border border-amber-100/50 font-bold text-sm" dir="ltr">
-                        {inv.weight?.toFixed(2)}g
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-purple-50 text-purple-700 px-3 py-1.5 rounded-lg border border-purple-100/50 font-bold text-sm" dir="ltr">
-                        {(inv.makingChargesPerGram || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })} ج.م
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-block bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-100/50 font-black text-sm" dir="ltr">
-                        {inv.totalPrice?.toLocaleString('en-US', { maximumFractionDigits: 0 })} ج.م
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-block bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-100/50 font-bold text-sm">
-                        {(inv.actionBy && typeof inv.actionBy === 'object') ? inv.actionBy.fullName : '---'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity gap-2">
-                        <button
-                          onClick={() => setViewingInvoice(inv)}
-                          className="px-3 py-1.5 text-gold hover:text-white border border-gold hover:bg-gold rounded-lg transition-colors font-bold text-xs flex items-center gap-1.5"
-                          title="عرض الفاتورة"
-                        >
-                          <Eye size={14} />
-                          عرض
-                        </button>
-                        {inv.status !== 'CANCELLED' && (user?.role === 'OWNER' || (inv.actionBy && typeof inv.actionBy === 'object' ? (inv.actionBy._id === user?.id || inv.actionBy.id === user?.id) : inv.actionBy === user?.id)) && (
-                          <>
-                            <button
-                              onClick={() => setEditingInvoice(inv)}
-                              className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
-                              title="تعديل الفاتورة"
-                            >
-                              <Edit2 size={16} />
-                            </button>
-                            <button
-                              onClick={() => setCancelingInvoice(inv)}
-                              className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                              title="إلغاء الفاتورة بالكامل وإرجاع البضاعة"
-                            >
-                              <Ban size={16} />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
+            ) : filteredInvoices.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+                <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
+                  <FileText size={28} />
+                </div>
+                <p className="font-medium">لا توجد فواتير مطابقة</p>
+              </div>
+            ) : (
+              <table className={`w-full text-base ${isRtl ? 'text-right' : 'text-left'}`}>
+                <thead className="bg-gray-50/70 text-gray-400 border-b border-gray-100">
+                  <tr>
+                    <th className="px-6 py-4 font-semibold">رقم الفاتورة</th>
+                    <th className="px-6 py-4 font-semibold">التاريخ</th>
+                    <th className="px-6 py-4 font-semibold">العميل</th>
+                    <th className="px-6 py-4 font-semibold text-center">العيار</th>
+                    <th className="px-6 py-4 font-semibold">إجمالي الذهب</th>
+                    <th className="px-6 py-4 font-semibold">السعر الكلي</th>
+                    <th className="px-6 py-4 font-semibold">الحالة</th>
+                    <th className="px-6 py-4 font-semibold text-center">إجراءات</th>
                   </tr>
-                )})}
-              </tbody>
-            </table>
-          )}
-        </div>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {currentInvoices.map((inv, index) => {
+                    const isCancelled = inv.status === 'CANCELLED';
+                    const customerName = (typeof inv.customer === 'object' ? inv.customer?.fullName : inv.customer) || '---';
 
-        {/* Pagination Controls */}
-        {filteredInvoices.length > 0 && !loading && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/30">
-            <span className="text-sm text-gray-500 font-medium">
-              عرض <span className="font-bold text-charcoal">{((currentPage - 1) * ITEMS_PER_PAGE) + 1}</span> إلى <span className="font-bold text-charcoal">{Math.min(currentPage * ITEMS_PER_PAGE, filteredInvoices.length)}</span> من <span className="font-bold text-charcoal">{filteredInvoices.length}</span> فواتير
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="p-2 border border-gray-200 rounded-lg text-gray-500 hover:bg-white hover:text-charcoal disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
-              >
-                {isRtl ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-              </button>
-              
-              <div className="flex items-center gap-1">
-                {Array.from({ length: totalPages }).map((_, idx) => {
-                  const pageNumber = idx + 1;
-                  if (
-                    totalPages > 5 &&
-                    pageNumber !== 1 &&
-                    pageNumber !== totalPages &&
-                    (pageNumber < currentPage - 1 || pageNumber > currentPage + 1)
-                  ) {
-                    if (pageNumber === currentPage - 2 || pageNumber === currentPage + 2) {
-                      return <span key={idx} className="px-2 text-gray-400">...</span>;
-                    }
-                    return null;
-                  }
+                    return (
+                      <tr
+                        key={inv._id || inv.id}
+                        className={`${index % 2 === 0 ? 'bg-white' : 'bg-[#f4f7f4]'
+                          } hover:bg-gold/[0.05] transition-colors group border-b border-gray-100 last:border-0`}
+                      >
+                        <td className="px-6 py-4">
+                          <button
+                            onClick={() => setViewingInvoice(inv)}
+                            className="font-black text-charcoal bg-gray-50 px-3 py-1.5 rounded text-base cursor-pointer hover:bg-gray-200 hover:text-gold transition-colors"
+                            dir="ltr"
+                          >
+                            #{inv.invoiceNumber || (inv._id || inv.id)?.substring(0, 8).toUpperCase()}
+                          </button>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-1.5 text-gray-500 text-sm font-semibold" dir="ltr">
+                            <Calendar size={14} />
+                            {new Date(inv.createdAt).toLocaleDateString('ar-EG')}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg border border-blue-100/50">
+                            <User size={14} />
+                            <span className="font-bold text-sm">{customerName}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <span className="inline-block bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-sm font-black border border-gray-200" dir="ltr">
+                            {inv.karat}K
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="inline-block bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg border border-amber-100/50 font-bold text-sm" dir="ltr">
+                            {(inv.weight || 0).toFixed(2)}g
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="inline-block bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-100/50 font-black text-sm" dir="ltr">
+                            {(inv.totalPrice || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })} ج.م
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          {!isCancelled ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-md text-sm font-bold">
+                              <CheckCircle2 size={14} /> مكتملة
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-returns/10 text-theme-returns rounded-md text-sm font-bold">
+                              <XCircle size={14} /> ملغاة
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                              onClick={() => setViewingInvoice(inv)}
+                              className="px-3 py-1.5 text-gold hover:text-white border border-gold hover:bg-gold rounded-lg transition-colors font-bold text-xs flex items-center gap-1.5"
+                            >
+                              <Eye size={14} /> عرض
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
 
-                  return (
+          {/* Pagination Controls */}
+          {filteredInvoices.length > 0 && !isLoading && (
+            <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/30">
+              <span className="text-sm text-gray-500 font-medium">
+                عرض <span className="font-bold text-charcoal">{((currentPage - 1) * ITEMS_PER_PAGE) + 1}</span> إلى{' '}
+                <span className="font-bold text-charcoal">{Math.min(currentPage * ITEMS_PER_PAGE, filteredInvoices.length)}</span> من{' '}
+                <span className="font-bold text-charcoal">{filteredInvoices.length}</span> فواتير
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className="p-2 border border-gray-200 rounded-lg text-gray-500 hover:bg-white disabled:opacity-50 transition-colors"
+                >
+                  {isRtl ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+                </button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }).map((_, idx) => (
                     <button
                       key={idx}
-                      onClick={() => setCurrentPage(pageNumber)}
-                      className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${
-                        currentPage === pageNumber
-                          ? 'bg-theme-scrap text-white shadow-sm'
-                          : 'text-gray-500 hover:bg-white hover:text-charcoal border border-transparent hover:border-gray-200'
-                      }`}
+                      onClick={() => setCurrentPage(idx + 1)}
+                      className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${currentPage === idx + 1
+                          ? 'bg-theme-scrap text-white'
+                          : 'text-gray-500 hover:bg-white border border-transparent'
+                        }`}
                     >
-                      {pageNumber}
+                      {idx + 1}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+                <button
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className="p-2 border border-gray-200 rounded-lg text-gray-500 hover:bg-white disabled:opacity-50 transition-colors"
+                >
+                  {isRtl ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+                </button>
               </div>
-
-              <button
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="p-2 border border-gray-200 rounded-lg text-gray-500 hover:bg-white hover:text-charcoal disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
-              >
-                {isRtl ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
-              </button>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
       </div>
 
       {/* View Invoice Modal */}
-      <ModalOverlay 
-        isOpen={!!viewingInvoice} 
-        onClose={() => setViewingInvoice(null)} 
-        title="عرض الفاتورة"
+      <ModalOverlay
+        isOpen={!!viewingInvoice}
+        onClose={() => setViewingInvoice(null)}
+        title="تفاصيل الفاتورة"
         printFriendly={true}
       >
         {viewingInvoice && (() => {
-          const customerName = (viewingInvoice.customer && typeof viewingInvoice.customer === 'object') ? viewingInvoice.customer.fullName : '---';
-          const invoiceNumber = viewingInvoice.invoiceNumber || viewingInvoice._id?.substring(0,8) || viewingInvoice.id?.substring(0,8);
-          const dateStr = new Date(viewingInvoice.createdAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
-          const sellerName = (viewingInvoice.actionBy && typeof viewingInvoice.actionBy === 'object') ? viewingInvoice.actionBy.fullName : '---';
+          const customerObj = typeof viewingInvoice.customer === 'object' ? viewingInvoice.customer : null;
+          const customerName = customerObj?.fullName || (typeof viewingInvoice.customer === 'string' ? viewingInvoice.customer : '---');
+          const customerPhone = (customerObj as any)?.phoneNumber || (customerObj as any)?.phone || '';
+          const customerAddress = (viewingInvoice as any).customerCountry || (customerObj as any)?.country || (customerObj as any)?.address || '';
+          const sellerName = (viewingInvoice.actionBy && typeof viewingInvoice.actionBy === 'object')
+            ? viewingInvoice.actionBy.fullName
+            : (user?.fullName || '---');
+          const invoiceNum = viewingInvoice.invoiceNumber || (viewingInvoice._id || viewingInvoice.id)?.substring(0, 8).toUpperCase();
+          const isCancelled = viewingInvoice.status === 'CANCELLED';
+
+          const pricePerGram = viewingInvoice.goldPriceToday || (viewingInvoice.weight && viewingInvoice.totalPrice ? Math.round(viewingInvoice.totalPrice / viewingInvoice.weight) : 0);
 
           return (
             <div className="flex flex-col items-center justify-center p-6 print:p-0">
-              
-              {/* Actions (Hidden on Print) */}
+              {/* Actions Header (Hidden on Print) */}
               <div className="flex justify-between items-center w-full max-w-3xl mb-6 print:hidden gap-4">
-                <div className="flex gap-2">
-                  {viewingInvoice.status !== 'CANCELLED' && (user?.role === 'OWNER' || (viewingInvoice.actionBy && typeof viewingInvoice.actionBy === 'object' ? (viewingInvoice.actionBy._id === user?.id || viewingInvoice.actionBy.id === user?.id) : viewingInvoice.actionBy === user?.id)) && (
+                <div className="flex gap-3">
+                  {!isCancelled && (user?.role === 'OWNER' || (viewingInvoice.actionBy && typeof viewingInvoice.actionBy === 'object' ? (viewingInvoice.actionBy._id === user?.id || viewingInvoice.actionBy.id === user?.id) : viewingInvoice.actionBy === user?.id)) && (
                     <>
                       <button
-                        onClick={() => {
-                          setViewingInvoice(null);
-                          setCancelingInvoice(viewingInvoice);
-                        }}
-                        className="px-6 py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 font-bold rounded-xl transition-colors flex items-center gap-2 shadow-sm"
+                        onClick={() => setCancelConfirmInvoice(viewingInvoice)}
+                        className="px-6 py-2.5 bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-bold rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <Ban size={18} />
-                        إلغاء الفاتورة
+                        <XCircle size={18} /> إلغاء واسترجاع
                       </button>
                       <button
                         onClick={() => {
-                          setViewingInvoice(null);
                           setEditingInvoice(viewingInvoice);
                         }}
-                        className="px-6 py-2.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 font-bold rounded-xl transition-colors flex items-center gap-2 shadow-sm"
+                        className="px-6 py-2.5 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 font-bold rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <Edit2 size={18} />
-                        تعديل
+                        <Edit2 size={18} /> تعديل
                       </button>
                     </>
                   )}
                 </div>
                 <button
                   onClick={() => window.print()}
-                  className="px-6 py-2.5 bg-charcoal text-white hover:bg-black font-bold rounded-xl transition-colors flex items-center gap-2 shadow-sm"
+                  className="px-6 py-2.5 bg-charcoal text-white hover:bg-black font-bold rounded-xl transition-colors flex items-center gap-2"
                 >
-                  <Printer size={18} />
-                  طباعة
+                  <Printer size={18} /> طباعة
                 </button>
               </div>
 
               {/* The Printable A4 Sheet */}
               <PaperInvoiceLayout
-                invoiceNumber={invoiceNumber || ''}
-                date={dateStr}
+                invoiceNumber={invoiceNum || ''}
+                date={new Date(viewingInvoice.createdAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}
                 customerName={customerName}
+                customerPhone={customerPhone}
+                customerAddress={customerAddress}
                 sellerName={sellerName}
                 totalAmount={viewingInvoice.totalPrice || 0}
                 items={[{
-                  name: 'ذهب كسر',
+                  name: `ذهب كسر عيار ${viewingInvoice.karat || 21}`,
                   karat: viewingInvoice.karat || '---',
                   weight: viewingInvoice.weight || 0,
-                  price: viewingInvoice.totalPrice || 0
+                  price: viewingInvoice.totalPrice || 0,
+                  pricePerGram: pricePerGram
                 }]}
               />
             </div>
@@ -623,42 +562,43 @@ export const ScrapInvoicesPage: React.FC = () => {
         })()}
       </ModalOverlay>
 
+      {/* Edit Modal */}
       <EditScrapInvoiceModal
         isOpen={!!editingInvoice}
         onClose={() => setEditingInvoice(null)}
         invoice={editingInvoice}
-        onSuccess={fetchInvoices}
+        onSuccess={() => {
+          fetchInvoices();
+          setViewingInvoice(null);
+        }}
       />
 
       {/* Cancel Confirmation Modal */}
       <ModalOverlay
-        isOpen={!!cancelingInvoice}
-        onClose={() => setCancelingInvoice(null)}
-        title="تأكيد إلغاء الفاتورة واسترجاع البضاعة"
+        isOpen={!!cancelConfirmInvoice}
+        onClose={() => setCancelConfirmInvoice(null)}
+        title="تأكيد إلغاء الفاتورة"
       >
         <div className="space-y-6">
-          <div className="flex flex-col items-center justify-center p-6 bg-red-50 rounded-xl border border-red-100 text-center gap-3">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm">
-              <Ban size={32} className="text-red-500" />
-            </div>
-            <h3 className="text-lg font-black text-red-700">تحذير! إجراء لا رجعة فيه</h3>
-            <p className="text-sm font-medium text-red-600">
-              سيتم إلغاء فاتورة الكسر بالكامل، وتصفير إجمالي المبلغ، وسيتم إرجاع الذهب المباع (الوزن والعدد) إلى سجل الكسر في الخزنة بشكل فوري للتوازن المالي.
+          <div className="flex items-center gap-4 text-red-600 bg-red-50 p-4 rounded-xl border border-red-100">
+            <AlertCircle size={24} className="shrink-0" />
+            <p className="font-bold text-sm leading-relaxed">
+              هل أنت متأكد من إلغاء هذه الفاتورة بالكامل؟ سيتم استرجاع كمية الذهب وتصفير الحساب في الخزنة.
             </p>
           </div>
-          <div className="flex gap-3 pt-4 border-t border-gray-100">
+          <div className="flex gap-4 pt-4 border-t border-gray-100">
             <button
               onClick={handleCancelInvoice}
               disabled={isCanceling}
-              className="flex-1 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-1 py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
             >
-              {isCanceling ? <Loader2 size={18} className="animate-spin" /> : <Ban size={18} />}
-              تأكيد الإلغاء والمرتجع الكلي
+              {isCanceling ? <Loader2 size={18} className="animate-spin" /> : <XCircle size={18} />}
+              نعم، إلغاء الفاتورة
             </button>
             <button
-              onClick={() => setCancelingInvoice(null)}
+              onClick={() => setCancelConfirmInvoice(null)}
               disabled={isCanceling}
-              className="px-6 py-3.5 border border-gray-200 text-gray-500 font-medium rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
+              className="px-6 py-3.5 border border-gray-200 text-gray-500 font-medium rounded-xl hover:bg-gray-50 transition-colors"
             >
               تراجع
             </button>
