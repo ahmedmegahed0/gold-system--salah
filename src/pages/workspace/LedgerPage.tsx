@@ -182,7 +182,7 @@ export const LedgerPage: React.FC = () => {
 
         {/* Print Footer */}
         <div className="hidden print:block text-center mt-12 text-sm text-gray-400 border-t border-gray-200 pt-4">
-          نظام إدارة مجوهرات أبو كبشة - تم استخراج التقرير في {new Date().toLocaleString('ar-EG')}
+          نظام إدارة مجوهرات ليلة القدر - تم استخراج التقرير في {new Date().toLocaleString('ar-EG')}
         </div>
       </div>
     );

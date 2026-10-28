@@ -15,6 +15,7 @@ import { ScrapPurchasesPage } from './pages/workspace/ScrapPurchasesPage';
 import { MeltingPage } from './pages/workspace/MeltingPage';
 import { BullionInventoryPage } from './pages/workspace/BullionInventoryPage';
 import { ScrapInvoicesPage } from './pages/workspace/ScrapInvoicesPage';
+import { ScrapSalesCounterPage } from './pages/workspace/ScrapSalesCounterPage';
 import { EmployeesPage } from './pages/workspace/EmployeesPage';
 import { CategoriesPage } from './pages/workspace/CategoriesPage';
 import { AuditPage } from './pages/workspace/AuditPage';
@@ -65,6 +66,7 @@ const App: React.FC = () => {
               <Route path="suppliers" element={<SuppliersPage />} />
               <Route path="expenses" element={<ExpensesPage />} />
               <Route path="incomes" element={<IncomesPage />} />
+              <Route path="scrap-sales" element={<ScrapSalesCounterPage />} />
               <Route path="scrap-invoices" element={<ScrapInvoicesPage />} />
               <Route path="bullion-sales" element={<BullionSalesCounterPage />} />
               <Route path="bullion-invoices" element={<BullionInvoicesPage />} />
