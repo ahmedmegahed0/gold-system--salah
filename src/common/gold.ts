@@ -2,7 +2,7 @@ export interface InventoryItem {
   _id: string;
   title: string;
   category: string; // ObjectId as string
-  karat: 18 | 21;
+  karat: 18 | 21 | 24;
   initialCount: number;
   currentCount: number;
   totalGrossWeight: number;
@@ -52,7 +52,7 @@ export interface ScrapItem {
 
 export interface ScrapTransaction {
   _id: string;
-  karat: 18 | 21;
+  karat: 18 | 21 | 24;
   items: ScrapItem[];
   createdAt?: string;
   updatedAt?: string;

@@ -65,7 +65,7 @@ const EditScrapInvoiceModal: React.FC<{
   onSuccess: () => void;
 }> = ({ isOpen, onClose, invoice, onSuccess }) => {
   const [formData, setFormData] = useState<{
-    karat: 18 | 21;
+    karat: 18 | 21 | 24;
     weight: number;
     goldPriceToday: number;
     makingChargesPerGram: number;
@@ -128,9 +128,10 @@ const EditScrapInvoiceModal: React.FC<{
             <label className="block text-sm font-bold text-charcoal mb-2">العيار</label>
             <select
               value={formData.karat}
-              onChange={(e) => setFormData({ ...formData, karat: Number(e.target.value) as 18 | 21 })}
+              onChange={(e) => setFormData({ ...formData, karat: Number(e.target.value) as 18 | 21 | 24 })}
               className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold"
             >
+              <option value={24}>24K</option>
               <option value={21}>21K</option>
               <option value={18}>18K</option>
             </select>

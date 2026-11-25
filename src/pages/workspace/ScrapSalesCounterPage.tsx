@@ -26,7 +26,7 @@ export const ScrapSalesCounterPage: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [buyPayload, setBuyPayload] = useState({
-    karat: 21 as 18 | 21,
+    karat: 21 as 18 | 21 | 24,
     weight: 0,
     goldPriceToday: '' as number | '',
     makingChargesPerGram: '' as number | ''
@@ -203,7 +203,7 @@ export const ScrapSalesCounterPage: React.FC = () => {
           date={dateStr}
           customerName={customerName}
           customerPhone={selectedCustomer?.phoneNumber || ''}
-          customerAddress={selectedCustomer?.country || (selectedCustomer as any)?.address || ''}
+          customerAddress={selectedCustomer?.address || ''}
           sellerName={actionByName}
           totalAmount={successInvoice.totalPrice || 0}
           items={[{
@@ -325,6 +325,10 @@ export const ScrapSalesCounterPage: React.FC = () => {
               <div>
                 <label className="block text-base font-bold text-gray-600 mb-2">العيار (Karat)</label>
                 <div className="flex gap-4">
+                  <label className={`flex-1 flex items-center justify-center py-3.5 border-2 rounded-xl cursor-pointer transition-colors font-black text-xl ${buyPayload.karat === 24 ? 'border-theme-scrap bg-theme-scrap/10 text-theme-scrap' : 'border-gray-100 text-gray-400 hover:border-gray-200'}`}>
+                    <input type="radio" name="karat" className="hidden" checked={buyPayload.karat === 24} onChange={() => setBuyPayload({...buyPayload, karat: 24})} />
+                    24K
+                  </label>
                   <label className={`flex-1 flex items-center justify-center py-3.5 border-2 rounded-xl cursor-pointer transition-colors font-black text-xl ${buyPayload.karat === 21 ? 'border-theme-scrap bg-theme-scrap/10 text-theme-scrap' : 'border-gray-100 text-gray-400 hover:border-gray-200'}`}>
                     <input type="radio" name="karat" className="hidden" checked={buyPayload.karat === 21} onChange={() => setBuyPayload({...buyPayload, karat: 21})} />
                     21K

@@ -64,6 +64,7 @@ export const ScrapPage: React.FC = () => {
     fetchBalances();
   }, []);
 
+  const karat24 = useMemo(() => balances.find(b => b.karat === 24) || { karat: 24 as const, totalWeight: 0 }, [balances]);
   const karat21 = useMemo(() => balances.find(b => b.karat === 21) || { karat: 21 as const, totalWeight: 0 }, [balances]);
   const karat18 = useMemo(() => balances.find(b => b.karat === 18) || { karat: 18 as const, totalWeight: 0 }, [balances]);
 
@@ -106,7 +107,7 @@ export const ScrapPage: React.FC = () => {
             {isOwner && (
               <button
                 onClick={() => {
-                  setUpdatePayload({ karat: data.karat as 18 | 21, newWeight: totalWeight });
+                  setUpdatePayload({ karat: data.karat as 18 | 21 | 24, newWeight: totalWeight });
                   setIsUpdateModalOpen(true);
                 }}
                 className="p-2 bg-white text-gray-400 hover:text-theme-scrap hover:bg-theme-scrap/10 rounded-lg transition-colors border border-gray-100 shadow-sm"
@@ -172,7 +173,8 @@ export const ScrapPage: React.FC = () => {
           <span className="font-medium text-sm">جاري تحميل الأرصدة...</span>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+          {renderKaratPanel(karat24)}
           {renderKaratPanel(karat21)}
           {renderKaratPanel(karat18)}
         </div>
@@ -200,6 +202,10 @@ export const ScrapPage: React.FC = () => {
             <div className="col-span-2">
               <label className="block text-sm font-bold text-charcoal mb-2">العيار (Karat)</label>
               <div className="flex gap-4">
+                <label className={`flex-1 flex items-center justify-center py-3 border-2 rounded-xl cursor-pointer transition-colors font-bold text-lg ${updatePayload.karat === 24 ? 'border-gold bg-gold/5 text-gold' : 'border-gray-100 text-gray-400 hover:border-gray-200'}`}>
+                  <input type="radio" name="karatUpdate" className="hidden" checked={updatePayload.karat === 24} onChange={() => setUpdatePayload({...updatePayload, karat: 24})} />
+                  24K
+                </label>
                 <label className={`flex-1 flex items-center justify-center py-3 border-2 rounded-xl cursor-pointer transition-colors font-bold text-lg ${updatePayload.karat === 21 ? 'border-gold bg-gold/5 text-gold' : 'border-gray-100 text-gray-400 hover:border-gray-200'}`}>
                   <input type="radio" name="karatUpdate" className="hidden" checked={updatePayload.karat === 21} onChange={() => setUpdatePayload({...updatePayload, karat: 21})} />
                   21K

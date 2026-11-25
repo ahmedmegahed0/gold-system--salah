@@ -43,6 +43,7 @@ export const ScrapPurchasesPage: React.FC = () => {
     todayTotalWeight,
     todayWeight18,
     todayWeight21,
+    todayWeight24,
     isLoading: loadingPurchases,
     error: purchasesError,
     fetchPurchases,
@@ -155,6 +156,13 @@ export const ScrapPurchasesPage: React.FC = () => {
               <span className="text-sm font-bold text-gray-500 mb-1">إجمالي مشتريات اليوم</span>
               <div className="flex items-baseline gap-1" dir="ltr">
                 <span className="text-2xl sm:text-3xl font-black text-theme-scrap">{todayTotalWeight.toFixed(2)}</span>
+                <span className="text-sm font-bold text-gray-400">g</span>
+              </div>
+            </div>
+            <div className="flex flex-col border-r border-gray-200 pr-6 sm:pr-8">
+              <span className="text-sm font-bold text-gray-500 mb-1">عيار 24</span>
+              <div className="flex items-baseline gap-1" dir="ltr">
+                <span className="text-2xl sm:text-3xl font-black text-gold">{todayWeight24.toFixed(2)}</span>
                 <span className="text-sm font-bold text-gray-400">g</span>
               </div>
             </div>
@@ -353,6 +361,10 @@ export const ScrapPurchasesPage: React.FC = () => {
             <div className="col-span-2">
               <label className="block text-sm font-bold text-charcoal mb-2">العيار (Karat)</label>
               <div className="flex gap-4">
+                <label className={`flex-1 flex items-center justify-center py-3 border-2 rounded-xl cursor-pointer transition-colors font-bold text-lg ${purchasePayload.karat === 24 ? 'border-gold bg-gold/5 text-gold' : 'border-gray-100 text-gray-400 hover:border-gray-200'}`}>
+                  <input type="radio" name="karat" className="hidden" checked={purchasePayload.karat === 24} onChange={() => setPurchasePayload({...purchasePayload, karat: 24})} />
+                  24K
+                </label>
                 <label className={`flex-1 flex items-center justify-center py-3 border-2 rounded-xl cursor-pointer transition-colors font-bold text-lg ${purchasePayload.karat === 21 ? 'border-gold bg-gold/5 text-gold' : 'border-gray-100 text-gray-400 hover:border-gray-200'}`}>
                   <input type="radio" name="karat" className="hidden" checked={purchasePayload.karat === 21} onChange={() => setPurchasePayload({...purchasePayload, karat: 21})} />
                   21K

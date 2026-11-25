@@ -7,7 +7,7 @@ export interface StockMovementLog {
     _id?: string;
     id?: string;
     title: string;
-    karat: 18 | 21;
+    karat: 18 | 21 | 24;
   };
   type: StockMovementType;
   countChange: number;

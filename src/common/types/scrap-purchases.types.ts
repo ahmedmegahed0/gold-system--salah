@@ -1,7 +1,7 @@
 export interface CreateScrapPurchaseDto {
   customerName: string;
   customerPhone?: string;
-  karat: 18 | 21;
+  karat: 18 | 21 | 24;
   weight: number;
   totalPrice: number;
   notes?: string;
@@ -14,7 +14,7 @@ export interface ScrapPurchase {
   purchaseNumber: string;
   customerName: string;
   customerPhone?: string;
-  karat: 18 | 21;
+  karat: 18 | 21 | 24;
   weight: number;
   totalPrice: number;
   notes: string;

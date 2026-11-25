@@ -11,6 +11,7 @@ interface UseScrapPurchasesReturn {
   todayTotalWeight: number;
   todayWeight18: number;
   todayWeight21: number;
+  todayWeight24: number;
   isLoading: boolean;
   error: string | null;
   fetchPurchases: (search?: string) => Promise<void>;
@@ -24,6 +25,7 @@ export const useScrapPurchases = (): UseScrapPurchasesReturn => {
   const [todayTotalWeight, setTodayTotalWeight] = useState<number>(0);
   const [todayWeight18, setTodayWeight18] = useState<number>(0);
   const [todayWeight21, setTodayWeight21] = useState<number>(0);
+  const [todayWeight24, setTodayWeight24] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,10 +44,12 @@ export const useScrapPurchases = (): UseScrapPurchasesReturn => {
         const todayWeight = todayPurchases.reduce((sum, p) => sum + (p.weight || 0), 0);
         const weight18 = todayPurchases.filter(p => p.karat === 18).reduce((sum, p) => sum + (p.weight || 0), 0);
         const weight21 = todayPurchases.filter(p => p.karat === 21).reduce((sum, p) => sum + (p.weight || 0), 0);
+        const weight24 = todayPurchases.filter(p => p.karat === 24).reduce((sum, p) => sum + (p.weight || 0), 0);
         
         setTodayTotalWeight(todayWeight);
         setTodayWeight18(weight18);
         setTodayWeight21(weight21);
+        setTodayWeight24(weight24);
       }
     } catch (err: any) {
       const msg = err.response?.data?.message || 'حدث خطأ أثناء تحميل سجل المشتريات';
@@ -98,6 +102,7 @@ export const useScrapPurchases = (): UseScrapPurchasesReturn => {
     todayTotalWeight,
     todayWeight18,
     todayWeight21,
+    todayWeight24,
     isLoading,
     error,
     fetchPurchases,
