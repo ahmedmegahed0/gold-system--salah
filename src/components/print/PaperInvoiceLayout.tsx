@@ -1,10 +1,11 @@
 import React from 'react';
 import logoImg from '../../assets/logo .jpeg';
+import { InvoiceVerifyQR } from './InvoiceVerifyQR';
 
 export interface PaperInvoiceItem {
   name: string;
   karat: number | string;
-  weight: number; 
+  weight: number;
   price: number;
   pricePerGram?: number;
   images?: string[];
@@ -19,6 +20,7 @@ interface PaperInvoiceLayoutProps {
   sellerName: string;
   items: PaperInvoiceItem[];
   totalAmount: number;
+  publicToken?: string;
 }
 
 export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
@@ -29,7 +31,8 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
   customerAddress,
   sellerName,
   items,
-  totalAmount
+  totalAmount,
+  publicToken
 }) => {
   const toArabicNumerals = (str: string | number) => {
     return str.toString().replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[parseInt(d)]);
@@ -43,7 +46,7 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
 
   return (
     <div id="invoice-print-area" className="bg-blue-100 p-8 sm:p-12 shadow-xl w-full text-black print:shadow-none print:border-none mx-auto min-h-[210mm] max-w-[148mm] relative overflow-hidden font-sans" dir="rtl" style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>
-      
+
       {/* Watermark Background */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-15 z-0 print:opacity-[0.12]">
         <h1 className="text-[150px] font-black -rotate-45 text-[#D4AF37] whitespace-nowrap">ليلة القدر</h1>
@@ -51,34 +54,34 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
 
       <div className="relative z-10">
         {/* Header Section */}
-        <div className="text-center mb-2">
+        <div className="text-center mb-2 print:mb-1">
           <div className="flex justify-between items-start w-full">
-            <div className="w-20 shrink-0 opacity-0 hidden sm:block"></div> {/* Spacer for perfect centering */}
-            
-            <div className="flex-1 text-center pt-1">
-              <p className="text-base print:text-sm font-bold mb-0.5">بسم الله الرحمن الرحيم</p>
-              <p className="text-base print:text-sm font-bold mb-0.5">﴿ وَأَقِيمُوا الْوَزْنَ بِالْقِسْطِ وَلَا تُخْسِرُوا الْمِيزَانَ ﴾</p>
-              <p className="text-sm print:text-xs font-bold mb-2">صدق الله العظيم</p>
+            <div className="w-20 print:w-16 shrink-0 opacity-0 hidden sm:block"></div> {/* Spacer for perfect centering */}
+
+            <div className="flex-1 text-center pt-1 print:pt-0">
+              <p className="text-base print:text-xs font-bold mb-0.5">بسم الله الرحمن الرحيم</p>
+              <p className="text-base print:text-xs font-bold mb-0.5">﴿ وَأَقِيمُوا الْوَزْنَ بِالْقِسْطِ وَلَا تُخْسِرُوا الْمِيزَانَ ﴾</p>
+              <p className="text-sm print:text-[11px] font-bold mb-2 print:mb-0.5">صدق الله العظيم</p>
             </div>
-            
+
             {/* Styled Logo - Top Left */}
-            <div className="w-24 h-24 print:w-20 print:h-20 shrink-0 rounded-full border-[3px] border-[#D4AF37] p-1 shadow-[3px_3px_0_0_rgba(212,175,55,0.3)] bg-white z-20">
+            <div className="w-24 h-24 print:w-16 print:h-16 shrink-0 rounded-full border-[3px] border-[#D4AF37] p-1 print:p-0.5 shadow-[3px_3px_0_0_rgba(212,175,55,0.3)] bg-white z-20">
               <div className="w-full h-full rounded-full border-[2px] border-dashed border-black overflow-hidden bg-black flex items-center justify-center">
                 <img src={logoImg} alt="شعار ليلة القدر" className="w-full h-full object-cover scale-110" />
               </div>
             </div>
           </div>
-          
-          <p className="text-3xl print:text-2xl font-black mb-1 mt-1">مصوغات ومجوهرات</p>
-          
-          <div className="flex justify-center items-center mb-2 mt-1 py-1 overflow-visible">
-            <h1 className="text-[70px] print:text-[55px] leading-none font-black tracking-widest whitespace-nowrap text-[#D4AF37]" style={{ textShadow: '2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 3px 3px 0 #222', transform: 'scaleX(1.4)' }}>
+
+          <p className="text-3xl print:text-xl font-black mb-1 mt-1 print:my-0.5">مصوغات ومجوهرات</p>
+
+          <div className="flex justify-center items-center mb-2 mt-1 py-1 print:mt-1 print:mb-2 print:py-0.5 overflow-visible">
+            <h1 className="text-[70px] print:text-[48px] leading-none font-black tracking-widest whitespace-nowrap text-[#D4AF37]" style={{ textShadow: '2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 3px 3px 0 #222', transform: 'scaleX(1.4)' }}>
               ليلة القدر
             </h1>
           </div>
-          
-          <p className="text-lg print:text-base font-black mt-1">إدارة الحاج / صلاح الهوش - موبايل: ٠١٠٠٢٩٠٨٠٢٦</p>
-          <p className="text-base print:text-sm font-bold mt-0.5 text-gray-800">إبراهيم صلاح الهوش - موبايل: ٠١٠٣٢٥٦١٠٦٨</p>
+
+          <p className="text-lg print:text-sm font-black mt-1 print:mt-2">إدارة الحاج / صلاح الهوش - موبايل: ٠١٠٠٢٩٠٨٠٢٦</p>
+          <p className="text-base print:text-xs font-bold mt-0.5 text-gray-800">إبراهيم صلاح الهوش - موبايل: ٠١٠٣٢٥٦١٠٦٨</p>
         </div>
 
         {/* Contact & Legal Info */}
@@ -149,7 +152,7 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
                 const wholeGrams = item.weight ? Math.floor(item.weight) : '';
                 const milliGrams = item.weight ? Math.round((item.weight - Math.floor(item.weight)) * 100).toString().padStart(2, '0') : ''; // 2 decimal digits as milli
                 const pG = item.pricePerGram ? Math.round(item.pricePerGram) : '';
-                
+
                 return (
                   <tr key={idx} className="h-7 print:h-6">
                     <td className="border border-black px-1"></td>
@@ -163,7 +166,7 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
                   </tr>
                 );
               })}
-              
+
               {/* Footer Rows inside Table */}
               <tr className="h-7 print:h-6">
                 <td className="border border-black px-1 font-black bg-gray-50">{toArabicNumerals(totalAmount.toLocaleString())}</td>
@@ -189,22 +192,28 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
         </div>
 
         {/* Footer Details */}
-        <div className="mt-2 flex flex-col items-center gap-2 text-sm print:text-xs font-bold">
+        <div className="mt-2 print:mt-1.5 flex flex-col items-center gap-2 print:gap-1.5 text-sm print:text-xs font-bold">
           <p>﴿ الضريبة والدمغة ٤ جنيه عيار ٢١ & ٦ عيار ١٨ حسب القرار الوزارى ﴾</p>
-          
-          <div className="w-full flex justify-between px-8 print:px-4">
-            <div className="flex gap-2 font-black text-base print:text-sm">
-              <span>لا تعتمد إلا بختم المحل</span>
-            </div>
-            <div className="flex gap-2">
-              <span className="font-black text-base print:text-sm">البائع :</span>
-              <span className="w-40 border-b-2 border-dotted border-black inline-block text-center">{sellerName}</span>
+
+          <div className="w-full flex justify-between items-center px-6 print:px-2 gap-2">
+            <span className="font-black text-base print:text-xs whitespace-nowrap shrink-0">
+              لا تعتمد إلا بختم المحل
+            </span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex gap-1.5 items-end whitespace-nowrap">
+                <span className="font-black text-base print:text-xs">البائع :</span>
+                <span className="min-w-[90px] max-w-[140px] border-b-2 border-dotted border-black inline-block text-center text-xs print:text-[11px] truncate">
+                  {sellerName}
+                </span>
+              </div>
+              {publicToken && <InvoiceVerifyQR publicToken={publicToken} size={58} />}
             </div>
           </div>
         </div>
       </div>
-      
-      <style dangerouslySetInnerHTML={{__html: `
+
+      <style dangerouslySetInnerHTML={{
+        __html: `
         .writing-vertical-rl {
           writing-mode: vertical-rl;
         }
@@ -223,14 +232,20 @@ export const PaperInvoiceLayout: React.FC<PaperInvoiceLayoutProps> = ({
             position: absolute !important;
             left: 0 !important;
             top: 0 !important;
-            width: 100% !important;
+            width: 148mm !important;
             max-width: 148mm !important;
-            min-height: 210mm !important;
-            height: auto !important;
+            min-height: 0 !important;
+            height: 209mm !important;
+            max-height: 209mm !important;
+            overflow: hidden !important;
             margin: 0 !important;
-            padding: 4mm 6mm !important;
+            padding: 3.5mm 5mm !important;
             box-sizing: border-box !important;
             background-color: #dbeafe !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
           }
         }
       `}} />

@@ -300,7 +300,7 @@ const CustomerStatementDrawer: React.FC<{
             SalesService.getInvoices(),
             ScrapInvoiceService.getScrapInvoices(),
             BullionSalesService.getAllInvoices(),
-            BarcodeSalesService.getBarcodeInvoices()
+            BarcodeSalesService.getAllBarcodeInvoices()
           ]);
 
           const customerInvoices = allInvoices.filter(inv => {

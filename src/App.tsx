@@ -9,6 +9,7 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { OtpPage } from './pages/auth/OtpPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { VerifyInvoicePage } from './pages/public/VerifyInvoicePage';
 import { InventoryPage } from './pages/workspace/InventoryPage';
 import { ScrapPage } from './pages/workspace/ScrapPage';
 import { ScrapPurchasesPage } from './pages/workspace/ScrapPurchasesPage';
@@ -47,11 +48,12 @@ const App: React.FC = () => {
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Route */}
+          {/* Public Routes (No AuthGuard / No AppLayout) */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          
+          <Route path="/verify-invoice/:token" element={<VerifyInvoicePage />} />
+
           {/* Auth Flow for Owner */}
           <Route path="/otp" element={<OtpPage />} />
 
@@ -60,7 +62,7 @@ const App: React.FC = () => {
             <Route element={<AppLayout />}>
               {/* Default redirect based on strict roles logic inside components, but here we default to sales or dashboard */}
               <Route index element={<Navigate to="/barcode-sales" replace />} />
-              
+
               {/* Both Roles */}
               <Route path="customers" element={<CustomersPage />} />
               <Route path="suppliers" element={<SuppliersPage />} />
@@ -99,7 +101,7 @@ const App: React.FC = () => {
                 <Route path="profits-ledger" element={<ProfitLedgerPage />} />
                 {/* <Route path="notifications" element={<NotificationsPage />} /> */}
               </Route>
-              
+
               {/* Unauthorized Fallback */}
               <Route path="unauthorized" element={
                 <div className="flex items-center justify-center h-full flex-col gap-4">
