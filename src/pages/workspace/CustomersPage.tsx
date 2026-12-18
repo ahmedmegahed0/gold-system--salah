@@ -81,9 +81,8 @@ const DrawerOverlay: React.FC<{
         onClick={onClose}
       />
       <div
-        className={`relative w-full max-w-md bg-white h-full shadow-2xl border-gray-100 flex flex-col animate-in ${
-          isRtl ? 'slide-in-from-left mr-auto border-r' : 'slide-in-from-right ml-auto border-l'
-        }`}
+        className={`relative w-full max-w-md bg-white h-full shadow-2xl border-gray-100 flex flex-col animate-in ${isRtl ? 'slide-in-from-left mr-auto border-r' : 'slide-in-from-right ml-auto border-l'
+          }`}
       >
         <div className="flex items-center justify-between px-8 py-6 border-b border-gray-100">
           <h2 className="text-xl font-bold text-charcoal">{title}</h2>
@@ -229,9 +228,8 @@ const CustomerFormModal: React.FC<{
             value={(formData as any).nationalId || ''}
             onChange={(e) => setFormData({ ...formData, nationalId: e.target.value })}
             disabled={isEditing}
-            className={`w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all text-charcoal ${
-              isEditing ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-gray-50/50 focus:bg-white'
-            }`}
+            className={`w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all text-charcoal ${isEditing ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-gray-50/50 focus:bg-white'
+              }`}
             placeholder={t('customers.placeholders.nationalId')}
             dir="ltr"
           />
@@ -273,6 +271,10 @@ const CustomerFormModal: React.FC<{
     </ModalOverlay>
   );
 };
+
+
+
+
 
 /* ──────────────────────────────────────────────
    CUSTOMER STATEMENT DRAWER
@@ -322,18 +324,18 @@ const CustomerStatementDrawer: React.FC<{
             if (typeof inv.customer === 'string') return inv.customer === customerId;
             return inv.customer?._id === customerId;
           }).map(inv => ({ ...inv, type: 'BARCODE' }));
-          
+
           const totalSpent = customerInvoices.reduce((sum, inv) => sum + (inv.totalPrice || 0), 0) +
-                             customerBullion.reduce((sum, inv) => sum + (inv.grandTotal || 0), 0) +
-                             customerBarcode.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
+            customerBullion.reduce((sum, inv) => sum + (inv.grandTotal || 0), 0) +
+            customerBarcode.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
           const totalScrapBought = customerScrap.reduce((sum, inv) => sum + (inv.totalPrice || 0), 0);
           const invoicesCount = customerInvoices.length + customerScrap.length + customerBullion.length + customerBarcode.length;
-          const totalGoldWeight = customerInvoices.reduce((sum, inv) => 
+          const totalGoldWeight = customerInvoices.reduce((sum, inv) =>
             sum + (inv.items?.reduce((w: number, item: any) => w + (item.soldGrossWeight || 0), 0) || 0), 0) +
             customerBullion.reduce((sum, inv) => sum + (inv.totalGoldWeight || 0), 0) +
             customerBarcode.reduce((sum, inv) => sum + (inv.items?.reduce((w: number, item: any) => w + (item.weight || 0), 0) || 0), 0);
           const totalScrapGoldWeight = customerScrap.reduce((sum, inv) => sum + (inv.weight || 0), 0);
-          
+
           const statementData = {
             totalSpent,
             totalScrapBought,
@@ -342,7 +344,7 @@ const CustomerStatementDrawer: React.FC<{
             totalScrapGoldWeight,
             recentInvoices: [...customerInvoices, ...customerScrap, ...customerBullion, ...customerBarcode].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
           };
-          
+
           setStatement(statementData);
         } catch (err: any) {
           if (err.response?.status === 403) {
@@ -363,119 +365,119 @@ const CustomerStatementDrawer: React.FC<{
   return (
     <>
       <DrawerOverlay isOpen={isOpen} onClose={onClose} title={t('customers.statement.title')} isRtl={isRtl}>
-      {loading ? (
-        <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
-          <Loader2 size={32} className="animate-spin text-gold" />
-          <span className="font-medium text-sm">{t('customers.loading')}</span>
-        </div>
-      ) : error ? (
-        <div className="flex items-center gap-3 p-4 bg-red-50 text-red-600 rounded-xl border border-red-100">
-          <AlertCircle size={18} />
-          <span className="text-sm font-medium">{error}</span>
-        </div>
-      ) : statement ? (
-        <div className="space-y-6">
-          {/* Summary Cards */}
-          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-2 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-theme-customers"></div>
-            <span className="text-sm font-semibold text-gray-400 flex items-center gap-2">
-              <CreditCard size={16} />
-              {t('customers.statement.totalSpent')} (مبيعات)
-            </span>
-            <span className="text-3xl font-bold text-charcoal flex items-baseline gap-1" dir="ltr">
-              {statement.totalSpent?.toLocaleString() || '0'}
-              <span className="text-base font-medium text-gray-400">{t('customers.currency')}</span>
-            </span>
+        {loading ? (
+          <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
+            <Loader2 size={32} className="animate-spin text-gold" />
+            <span className="font-medium text-sm">{t('customers.loading')}</span>
           </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex flex-col gap-1">
-              <span className="text-xs font-semibold text-gray-500">{t('customers.statement.totalInvoices')}</span>
-              <span className="text-xl font-bold text-charcoal">{statement.invoicesCount || 0}</span>
-            </div>
-            <div className="bg-gold/5 p-5 rounded-2xl border border-gold/20 flex flex-col gap-1">
-              <span className="text-xs font-semibold text-gold/80">{t('customers.statement.totalGoldBought')}</span>
-              <span className="text-xl font-bold text-gold flex items-baseline gap-1">
-                {(statement.totalGoldWeight || 0).toFixed(2)}
-                <span className="text-xs font-medium text-gold/60">{t('customers.grams')}</span>
+        ) : error ? (
+          <div className="flex items-center gap-3 p-4 bg-red-50 text-red-600 rounded-xl border border-red-100">
+            <AlertCircle size={18} />
+            <span className="text-sm font-medium">{error}</span>
+          </div>
+        ) : statement ? (
+          <div className="space-y-6">
+            {/* Summary Cards */}
+            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-2 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 h-full bg-theme-customers"></div>
+              <span className="text-sm font-semibold text-gray-400 flex items-center gap-2">
+                <CreditCard size={16} />
+                {t('customers.statement.totalSpent')} (مبيعات)
+              </span>
+              <span className="text-3xl font-bold text-charcoal flex items-baseline gap-1" dir="ltr">
+                {statement.totalSpent?.toLocaleString() || '0'}
+                <span className="text-base font-medium text-gray-400">{t('customers.currency')}</span>
               </span>
             </div>
-            
-            {statement.totalScrapBought > 0 && (
-              <>
-                <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-blue-600">إجمالي الذهب الكسر</span>
-                  <span className="text-xl font-bold text-blue-800 flex items-baseline gap-1">
-                    {(statement.totalScrapGoldWeight || 0).toFixed(2)}
-                    <span className="text-xs font-medium text-blue-600/60">{t('customers.grams')}</span>
-                  </span>
-                </div>
-                <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-blue-600">قيمة الكسر المستلمة</span>
-                  <span className="text-xl font-bold text-blue-800 flex items-baseline gap-1">
-                    {(statement.totalScrapBought || 0).toLocaleString()}
-                    <span className="text-xs font-medium text-blue-600/60">{t('customers.currency')}</span>
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
 
-          {/* Invoices List */}
-          <div className="pt-6 border-t border-gray-100">
-            <h3 className="text-sm font-bold text-charcoal mb-4 flex items-center gap-2">
-              <History size={16} className="text-gold" />
-              {t('customers.statement.recentInvoices')}
-            </h3>
-            
-            {statement.recentInvoices && statement.recentInvoices.length > 0 ? (
-              <div className="space-y-3">
-                {statement.recentInvoices.map((inv: any) => (
-                  <div key={inv._id || inv.id} className="p-4 rounded-xl border border-gray-100 hover:border-gold/30 transition-colors bg-white shadow-sm flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-gray-400 bg-gray-50 px-2 py-1 rounded whitespace-nowrap inline-block">
-                        #{inv.invoiceNumber || (inv._id || inv.id).substring(0, 8)}
-                      </span>
-                      {inv.type === 'SCRAP' && (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-blue-100 text-blue-700">شراء كسر</span>
-                      )}
-                      {inv.type === 'BULLION' && (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-gold/20 text-yellow-800">بيع سبايك</span>
-                      )}
-                      {inv.type === 'BARCODE' && (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">بيع باركود</span>
-                      )}
-                      <span className="text-xs text-gray-400 flex items-center gap-1" dir="ltr">
-                        <Calendar size={12} />
-                        {new Date(inv.createdAt).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-US')}
-                      </span>
-                    </div>
-                    <div className="flex items-end justify-between mt-1">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-sm font-medium text-gray-500">{t('customers.statement.invoiceTotal')}</span>
-                        <span className="text-lg font-bold text-charcoal" dir="ltr">
-                          {(inv.type === 'BULLION' ? inv.grandTotal : inv.type === 'BARCODE' ? inv.totalAmount : inv.totalPrice)?.toLocaleString() || '0'} {t('customers.currency')}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-gray-500">{t('customers.statement.totalInvoices')}</span>
+                <span className="text-xl font-bold text-charcoal">{statement.invoicesCount || 0}</span>
+              </div>
+              <div className="bg-gold/5 p-5 rounded-2xl border border-gold/20 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-gold/80">{t('customers.statement.totalGoldBought')}</span>
+                <span className="text-xl font-bold text-gold flex items-baseline gap-1">
+                  {(statement.totalGoldWeight || 0).toFixed(2)}
+                  <span className="text-xs font-medium text-gold/60">{t('customers.grams')}</span>
+                </span>
+              </div>
+
+              {statement.totalScrapBought > 0 && (
+                <>
+                  <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 flex flex-col gap-1">
+                    <span className="text-xs font-semibold text-blue-600">إجمالي الذهب الكسر</span>
+                    <span className="text-xl font-bold text-blue-800 flex items-baseline gap-1">
+                      {(statement.totalScrapGoldWeight || 0).toFixed(2)}
+                      <span className="text-xs font-medium text-blue-600/60">{t('customers.grams')}</span>
+                    </span>
+                  </div>
+                  <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 flex flex-col gap-1">
+                    <span className="text-xs font-semibold text-blue-600">قيمة الكسر المستلمة</span>
+                    <span className="text-xl font-bold text-blue-800 flex items-baseline gap-1">
+                      {(statement.totalScrapBought || 0).toLocaleString()}
+                      <span className="text-xs font-medium text-blue-600/60">{t('customers.currency')}</span>
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Invoices List */}
+            <div className="pt-6 border-t border-gray-100">
+              <h3 className="text-sm font-bold text-charcoal mb-4 flex items-center gap-2">
+                <History size={16} className="text-gold" />
+                {t('customers.statement.recentInvoices')}
+              </h3>
+
+              {statement.recentInvoices && statement.recentInvoices.length > 0 ? (
+                <div className="space-y-3">
+                  {statement.recentInvoices.map((inv: any) => (
+                    <div key={inv._id || inv.id} className="p-4 rounded-xl border border-gray-100 hover:border-gold/30 transition-colors bg-white shadow-sm flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-gray-400 bg-gray-50 px-2 py-1 rounded whitespace-nowrap inline-block">
+                          #{inv.invoiceNumber || (inv._id || inv.id).substring(0, 8)}
+                        </span>
+                        {inv.type === 'SCRAP' && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded bg-blue-100 text-blue-700">شراء كسر</span>
+                        )}
+                        {inv.type === 'BULLION' && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded bg-gold/20 text-yellow-800">بيع سبايك</span>
+                        )}
+                        {inv.type === 'BARCODE' && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">بيع باركود</span>
+                        )}
+                        <span className="text-xs text-gray-400 flex items-center gap-1" dir="ltr">
+                          <Calendar size={12} />
+                          {new Date(inv.createdAt).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-US')}
                         </span>
                       </div>
-                      <button 
-                        onClick={() => setViewingInvoice(inv)}
-                        className="text-xs font-bold text-gold hover:text-[#b59540] flex items-center gap-1"
-                      >
-                        {t('customers.statement.viewInvoice')}
-                      </button>
+                      <div className="flex items-end justify-between mt-1">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-sm font-medium text-gray-500">{t('customers.statement.invoiceTotal')}</span>
+                          <span className="text-lg font-bold text-charcoal" dir="ltr">
+                            {(inv.type === 'BULLION' ? inv.grandTotal : inv.type === 'BARCODE' ? inv.totalAmount : inv.totalPrice)?.toLocaleString() || '0'} {t('customers.currency')}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => setViewingInvoice(inv)}
+                          className="text-xs font-bold text-gold hover:text-[#b59540] flex items-center gap-1"
+                        >
+                          {t('customers.statement.viewInvoice')}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-10 text-gray-400 bg-gray-50 rounded-xl border border-gray-100 border-dashed">
-                <FileText size={24} className="mb-2 opacity-50" />
-                <span className="text-sm font-medium">{t('customers.statement.noInvoices')}</span>
-              </div>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-10 text-gray-400 bg-gray-50 rounded-xl border border-gray-100 border-dashed">
+                  <FileText size={24} className="mb-2 opacity-50" />
+                  <span className="text-sm font-medium">{t('customers.statement.noInvoices')}</span>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
       </DrawerOverlay>
 
       {/* Transcript Modal */}
@@ -490,7 +492,7 @@ const CustomerStatementDrawer: React.FC<{
             <div className="flex justify-between items-start pb-6 border-b border-gray-100">
               <div>
                 <span className="text-xs font-bold text-gray-400 block mb-1">{t('sales.invoices.table.number')}</span>
-                <span className="text-xl font-black text-charcoal" dir="ltr">#{viewingInvoice.invoiceNumber || (viewingInvoice._id || viewingInvoice.id)?.substring(0,8)}</span>
+                <span className="text-xl font-black text-charcoal" dir="ltr">#{viewingInvoice.invoiceNumber || (viewingInvoice._id || viewingInvoice.id)?.substring(0, 8)}</span>
                 <div className="flex items-center gap-1.5 text-gray-500 text-sm font-medium mt-2" dir="ltr">
                   <Calendar size={14} />
                   {new Date(viewingInvoice.createdAt).toLocaleString(i18n.language === 'ar' ? 'ar-EG' : 'en-US')}
@@ -615,7 +617,7 @@ const CustomerStatementDrawer: React.FC<{
                       <div key={idx} className="px-4 py-3 flex justify-between items-center hover:bg-gold/[0.02] transition-colors">
                         <div className="flex flex-col">
                           <span className="text-sm font-bold text-charcoal">{item.inventoryItem && typeof item.inventoryItem === 'object' ? item.inventoryItem.title : '---'}</span>
-                          <span className="text-xs text-gray-400" dir="ltr">{item.inventoryItem && (typeof item.inventoryItem === 'object' ? (item.inventoryItem._id || item.inventoryItem.id) : '')?.substring(0,8)}</span>
+                          <span className="text-xs text-gray-400" dir="ltr">{item.inventoryItem && (typeof item.inventoryItem === 'object' ? (item.inventoryItem._id || item.inventoryItem.id) : '')?.substring(0, 8)}</span>
                         </div>
                         <div className="flex gap-8 text-sm font-semibold">
                           <span className="w-16 text-center text-charcoal" dir="ltr">{item.soldGrossWeight?.toFixed(2)}</span>
@@ -633,7 +635,7 @@ const CustomerStatementDrawer: React.FC<{
               <div>
                 <span className="block text-sm font-bold text-gold/80 mb-1">{t('sales.invoices.table.weight')}</span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-gold" dir="ltr">{(viewingInvoice.type === 'SCRAP' ? viewingInvoice.weight : viewingInvoice.type === 'BULLION' ? viewingInvoice.totalGoldWeight : viewingInvoice.type === 'BARCODE' ? viewingInvoice.items?.reduce((w:number, i:any)=>w+(i.weight||0), 0) : viewingInvoice.totalGrossWeight)?.toFixed(2)}g</span>
+                  <span className="text-2xl font-black text-gold" dir="ltr">{(viewingInvoice.type === 'SCRAP' ? viewingInvoice.weight : viewingInvoice.type === 'BULLION' ? viewingInvoice.totalGoldWeight : viewingInvoice.type === 'BARCODE' ? viewingInvoice.items?.reduce((w: number, i: any) => w + (i.weight || 0), 0) : viewingInvoice.totalGrossWeight)?.toFixed(2)}g</span>
                   {viewingInvoice.type !== 'SCRAP' && viewingInvoice.type !== 'BULLION' && viewingInvoice.type !== 'BARCODE' && (
                     <span className="text-sm font-semibold text-gold/60" dir="ltr">({viewingInvoice.totalNetWeight?.toFixed(2)}g net)</span>
                   )}
@@ -801,25 +803,23 @@ export const CustomersPage: React.FC = () => {
 
       {/* ─── Filter & Table Container ─── */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-        
+
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 bg-gray-50/30 px-6 py-4 gap-4">
-          
+
           <div className="flex items-center gap-4">
             <div className="flex p-1 bg-gray-100/80 rounded-lg">
               <button
                 onClick={() => handleStatusChange('ACTIVE')}
-                className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${
-                  !isArchiveView ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
-                }`}
+                className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${!isArchiveView ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
+                  }`}
               >
                 {t('customers.tabs.active')}
               </button>
               <button
                 onClick={() => handleStatusChange('ARCHIVED')}
-                className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${
-                  isArchiveView ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
-                }`}
+                className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${isArchiveView ? 'bg-white text-charcoal shadow-sm' : 'text-gray-500 hover:text-charcoal'
+                  }`}
               >
                 {t('customers.tabs.archived')}
               </button>
@@ -832,9 +832,8 @@ export const CustomersPage: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t('customers.searchPlaceholder')}
-              className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${
-                isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'
-              }`}
+              className={`w-full py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-gold focus:border-gold bg-white transition-all ${isRtl ? 'pl-4 pr-10' : 'pr-4 pl-10'
+                }`}
             />
             <Search size={16} className={`absolute top-2.5 text-gray-400 ${isRtl ? 'right-3' : 'left-3'}`} />
           </div>
@@ -925,7 +924,7 @@ export const CustomersPage: React.FC = () => {
                             onClick={async () => {
                               try {
                                 await updateCustomer(customer._id || customer.id || '', { status: 'ACTIVE' });
-                              } catch(e) {}
+                              } catch (e) { }
                             }}
                             className="p-1.5 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 rounded-lg transition-colors"
                             title={t('customers.actions.restore')}
@@ -956,7 +955,7 @@ export const CustomersPage: React.FC = () => {
               >
                 {isRtl ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
               </button>
-              
+
               <div className="flex items-center gap-1">
                 {Array.from({ length: totalPages }).map((_, idx) => {
                   const pageNumber = idx + 1;
@@ -977,11 +976,10 @@ export const CustomersPage: React.FC = () => {
                     <button
                       key={idx}
                       onClick={() => setCurrentPage(pageNumber)}
-                      className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${
-                        currentPage === pageNumber
+                      className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${currentPage === pageNumber
                           ? 'bg-theme-customers text-white shadow-sm'
                           : 'text-gray-500 hover:bg-white hover:text-charcoal border border-transparent hover:border-gray-200'
-                      }`}
+                        }`}
                     >
                       {pageNumber}
                     </button>
