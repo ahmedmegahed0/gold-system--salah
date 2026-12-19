@@ -18,9 +18,9 @@ export const LanguageSwitcher: React.FC = () => {
   return (
     <button 
       onClick={toggleLanguage}
-      className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gold hover:bg-gold/10 rounded-lg transition-colors border border-transparent hover:border-gold/20"
+      className="inline-flex items-center gap-2 h-9 px-3 text-sm font-semibold text-gray-600 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-colors border border-gray-200 dark:border-[#94B3E0]/20 dark:bg-[#1B2C47] dark:text-[#CBD5E1] dark:hover:text-[#F0D06B] dark:hover:border-[#D4AF37]/40 cursor-pointer"
     >
-      <Globe size={18} />
+      <Globe size={16} />
       <span>{i18n.language.startsWith('ar') ? 'English' : 'عربي'}</span>
     </button>
   );

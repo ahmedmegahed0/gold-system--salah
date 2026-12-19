@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-gold: #C9A84C;
   --color-charcoal: #1A1A1A;
@@ -22,9 +24,9 @@
     font-family: var(--font-sans);
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  /* Make all table cells bigger and clearer */
   table {
     font-size: 15px;
   }
@@ -36,14 +38,18 @@
 
   td {
     font-size: 15px;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Make all inputs bigger */
   input, select, textarea {
     font-size: 15px;
   }
 
-  /* Hide number spinners to prevent cutting off text */
+  input[type="number"],
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none !important;
@@ -56,13 +62,341 @@
   }
 }
 
+/* ──────────────────────────────────────────────────────────────
+   ROYAL MIDNIGHT NAVY + CHAMPAGNE GOLD DARK MODE
+   Strictly scoped to @media screen. Excludes #invoice-print-area
+   and .force-light so printed A5 invoices & public verify page
+   remain crisp and light.
+   ────────────────────────────────────────────────────────────── */
+@media screen {
+  :root.dark {
+    --bg-canvas: #0B1220;
+    --bg-rail: #0F1A2E;
+    --bg-surface: #152238;
+    --bg-elevated: #1B2C47;
+    --bg-hover: #213656;
+    --bg-stripe: #17263F;
+
+    --border-subtle: rgba(148, 179, 224, 0.12);
+    --border-strong: rgba(148, 179, 224, 0.22);
+    --border-gold: rgba(212, 175, 55, 0.38);
+
+    --text-primary: #F3F6FB;
+    --text-secondary: #A3B4CC;
+    --text-muted: #7084A2;
+
+    --gold-primary: #D4AF37;
+    --gold-cta: #E5C158;
+    --gold-cta-hover: #F0D06B;
+    --gold-soft: rgba(212, 175, 55, 0.16);
+
+    --status-success: #10B981;
+    --status-warning: #F59E0B;
+    --status-danger: #EF4444;
+    --status-info: #38BDF8;
+  }
+
+  :root.dark body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  :root.dark ::selection {
+    background-color: rgba(229, 193, 88, 0.28);
+    color: #F3F6FB;
+  }
+
+  /* Custom navy scrollbars */
+  :root.dark ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  :root.dark ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+  :root.dark ::-webkit-scrollbar-thumb {
+    background: #274066;
+    border-radius: 999px;
+  }
+  :root.dark ::-webkit-scrollbar-thumb:hover {
+    background: #355482;
+  }
+
+  /* ── Layer 0: Canvas ── */
+  :root.dark .bg-light-gray:not(.force-light):not(.force-light *),
+  :root.dark .bg-\[\#F9FAFB\]:not(.force-light):not(.force-light *),
+  :root.dark main:not(.force-light) {
+    background-color: var(--bg-canvas) !important;
+  }
+
+  /* ── Layer 1: Shell Rail (Sidebar & Topbar) ── */
+  :root.dark aside:not(.force-light),
+  :root.dark header:not(.force-light):not(.force-light *) {
+    background-color: var(--bg-rail) !important;
+    border-color: var(--border-subtle) !important;
+  }
+
+  /* Active Sidebar Navigation Item */
+  :root.dark .nav-item-active {
+    background-color: var(--gold-soft) !important;
+    color: var(--gold-cta-hover) !important;
+    border-inline-start-color: var(--gold-primary) !important;
+  }
+  :root.dark .nav-item-active svg {
+    color: var(--gold-cta) !important;
+  }
+
+  /* ── Layer 2: Surface (Cards, Tables, Modals, Drawers) ── */
+  :root.dark [class*="bg-white"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *):not(.hover\:bg-white) {
+    background-color: var(--bg-surface) !important;
+  }
+
+  /* ── Layer 3: Elevated (Table Headers, Toolbars, Dropdowns, Chips) ── */
+  :root.dark [class*="bg-gray-50"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *):not([class*="hover:bg-gray-50"]),
+  :root.dark [class*="bg-gray-100"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *):not([class*="hover:bg-gray-100"]) {
+    background-color: var(--bg-elevated) !important;
+  }
+
+  :root.dark [class*="bg-[#f4f7f4]"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    background-color: var(--bg-stripe) !important;
+  }
+
+  /* Keep dark POS / summary blocks aligned to navy elevation */
+  :root.dark .bg-\[\#1A1A1A\]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    background-color: var(--bg-elevated) !important;
+    border-color: var(--border-gold) !important;
+  }
+
+  /* Modal & Drawer backdrops */
+  :root.dark .bg-charcoal\/50,
+  :root.dark .bg-charcoal\/40,
+  :root.dark .bg-\[\#1A1A1A\]\/50,
+  :root.dark .bg-black\/60 {
+    background-color: rgba(6, 11, 22, 0.72) !important;
+    backdrop-filter: blur(6px);
+  }
+
+  /* Hover states */
+  :root.dark .hover\:bg-gray-50:hover:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .hover\:bg-gray-50\/80:hover:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .hover\:bg-gray-100:hover:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .hover\:bg-gray-200:hover:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .hover\:bg-white:hover:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    background-color: var(--bg-hover) !important;
+  }
+
+  /* Typography hierarchy */
+  :root.dark .text-charcoal:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .text-\[\#1A1A1A\]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .text-gray-900:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .text-gray-800:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    color: var(--text-primary) !important;
+  }
+
+  :root.dark .text-gray-700:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .text-gray-600:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .text-gray-500:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    color: var(--text-secondary) !important;
+  }
+
+  :root.dark .text-gray-400:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    color: var(--text-muted) !important;
+  }
+
+  /* Borders & dividers */
+  :root.dark [class*="border-gray-50"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark [class*="border-gray-100"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark [class*="border-gray-200"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    border-color: var(--border-subtle) !important;
+  }
+
+  :root.dark [class*="border-gray-300"]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *),
+  :root.dark .border-\[\#333\]:not(#invoice-print-area):not(#invoice-print-area *):not(.force-light):not(.force-light *) {
+    border-color: var(--border-strong) !important;
+  }
+
+  :root.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+  :root.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--border-subtle) !important;
+  }
+
+  /* Champagne Gold CTA & brand accents */
+  :root.dark .bg-\[\#C9A84C\]:not(:disabled):not(.force-light):not(.force-light *),
+  :root.dark .bg-gold:not(:disabled):not(.force-light):not(.force-light *) {
+    background-color: var(--gold-cta) !important;
+    color: #141109 !important;
+  }
+  :root.dark .hover\:bg-\[\#D4AF37\]:hover:not(:disabled):not(.force-light):not(.force-light *),
+  :root.dark .hover\:bg-\[\#b59540\]:hover:not(:disabled):not(.force-light):not(.force-light *) {
+    background-color: var(--gold-cta-hover) !important;
+    color: #141109 !important;
+  }
+
+  /* Form controls — excludes .pos-total-input to avoid double borders */
+  :root.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.pos-total-input):not(#invoice-print-area *):not(.force-light *),
+  :root.dark select:not(#invoice-print-area *):not(.force-light *),
+  :root.dark textarea:not(#invoice-print-area *):not(.force-light *) {
+    background-color: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-strong) !important;
+  }
+
+  :root.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.pos-total-input):not(#invoice-print-area *):not(.force-light *):focus,
+  :root.dark select:not(#invoice-print-area *):not(.force-light *):focus,
+  :root.dark textarea:not(#invoice-print-area *):not(.force-light *):focus {
+    border-color: var(--gold-primary) !important;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.24) !important;
+  }
+
+  :root.dark input::placeholder,
+  :root.dark textarea::placeholder {
+    color: var(--text-muted) !important;
+  }
+
+  :root.dark select option {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  /* Catch ALL tinted column/badge opacity variants cleanly on navy */
+  /* Emerald / Success */
+  :root.dark [class*="bg-emerald-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-emerald-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+  }
+  :root.dark [class*="text-emerald-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-emerald-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-emerald-800"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-emerald-900"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #34D399 !important;
+  }
+  :root.dark [class*="border-emerald-"]:not(#invoice-print-area *):not(.force-light *) {
+    border-color: rgba(16, 185, 129, 0.34) !important;
+  }
+
+  /* Amber / Yellow / Champagne Gold */
+  :root.dark [class*="bg-amber-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-amber-100"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-yellow-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-yellow-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: var(--gold-soft) !important;
+  }
+  :root.dark [class*="text-amber-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-amber-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-amber-800"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-amber-900"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-yellow-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-yellow-800"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #F0D06B !important;
+  }
+  :root.dark [class*="border-amber-"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="border-yellow-"]:not(#invoice-print-area *):not(.force-light *) {
+    border-color: var(--border-gold) !important;
+  }
+
+  /* Blue / Sky / Info */
+  :root.dark [class*="bg-blue-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-blue-100"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-sky-50"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(56, 189, 248, 0.14) !important;
+  }
+  :root.dark [class*="text-blue-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-blue-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-blue-800"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-sky-700"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #7DD3FC !important;
+  }
+  :root.dark [class*="border-blue-"]:not(#invoice-print-area *):not(.force-light *) {
+    border-color: rgba(56, 189, 248, 0.34) !important;
+  }
+
+  /* Indigo */
+  :root.dark [class*="bg-indigo-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-indigo-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(99, 102, 241, 0.16) !important;
+  }
+  :root.dark [class*="text-indigo-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-indigo-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-indigo-800"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #A5B4FC !important;
+  }
+
+  /* Purple */
+  :root.dark [class*="bg-purple-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-purple-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(168, 85, 247, 0.14) !important;
+  }
+  :root.dark [class*="text-purple-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-purple-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-purple-800"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #C084FC !important;
+  }
+  :root.dark [class*="border-purple-"]:not(#invoice-print-area *):not(.force-light *) {
+    border-color: rgba(192, 132, 252, 0.3) !important;
+  }
+
+  /* Red / Error / Cancelled */
+  :root.dark [class*="bg-red-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-red-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(239, 68, 68, 0.14) !important;
+  }
+  :root.dark [class*="text-red-500"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-red-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-red-700"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-red-800"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #FCA5A5 !important;
+  }
+  :root.dark [class*="border-red-"]:not(#invoice-print-area *):not(.force-light *) {
+    border-color: rgba(239, 68, 68, 0.34) !important;
+  }
+
+  /* Orange */
+  :root.dark [class*="bg-orange-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-orange-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(249, 115, 22, 0.14) !important;
+  }
+  :root.dark [class*="text-orange-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-orange-700"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #FDBA74 !important;
+  }
+
+  /* Slate */
+  :root.dark [class*="bg-slate-50"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="bg-slate-100"]:not(#invoice-print-area *):not(.force-light *) {
+    background-color: rgba(148, 163, 184, 0.14) !important;
+  }
+  :root.dark [class*="text-slate-600"]:not(#invoice-print-area *):not(.force-light *),
+  :root.dark [class*="text-slate-700"]:not(#invoice-print-area *):not(.force-light *) {
+    color: #CBD5E1 !important;
+  }
+
+  /* Sidebar section headers stay crisp in dark mode */
+  :root.dark aside nav span.uppercase {
+    color: var(--text-muted) !important;
+  }
+
+  /* Protect PaperInvoiceLayout preview on dark screens */
+  :root.dark #invoice-print-area,
+  :root.dark #invoice-print-area * {
+    color: #000 !important;
+  }
+  :root.dark #invoice-print-area {
+    background-color: #dbeafe !important;
+    border-color: #000 !important;
+  }
+  :root.dark #invoice-print-area h1.text-\[\#D4AF37\],
+  :root.dark #invoice-print-area .text-\[\#D4AF37\] {
+    color: #D4AF37 !important;
+  }
+}
+
 @media print {
   /* ضبط مقاس ورقة A5 وإلغاء هوامش المتصفح الافتراضية */
   @page {
     size: A5 portrait;
     margin: 0;
   }
-  
+
   html, body {
     width: 100%;
     height: 100%;
@@ -70,7 +404,7 @@
     padding: 0 !important;
     background: #fff;
   }
-  
+
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

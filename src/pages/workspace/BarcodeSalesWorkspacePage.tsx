@@ -946,30 +946,30 @@ function CashierTab({
           )}
 
           {/* Totals */}
-          <div className="mt-auto bg-[#1A1A1A] text-white p-6 rounded-xl shadow-lg border border-[#333]">
-            <div className="flex justify-between items-center mb-4 text-gray-300">
+          <div className="mt-auto bg-[#1A1A1A] dark:bg-[#1B2C47] text-white p-6 rounded-xl shadow-lg border border-[#333] dark:border-[#D4AF37]/38">
+            <div className="flex justify-between items-center mb-4 text-gray-300 dark:text-[#94A3B8]">
               <span>عدد القطع</span>
-              <span className="font-bold text-white text-lg">{cart.length}</span>
+              <span className="font-bold text-white dark:text-[#F3F5F8] text-lg tabular-nums">{cart.length}</span>
             </div>
-            <div className="flex justify-between items-center mb-4 text-gray-300">
+            <div className="flex justify-between items-center mb-4 text-gray-300 dark:text-[#94A3B8]">
               <span>إجمالي الجرامات</span>
-              <span className="font-bold text-[#C9A84C] text-lg">{totalWeight.toFixed(2)}g</span>
+              <span className="font-bold text-[#C9A84C] dark:text-[#E5C158] text-lg tabular-nums" dir="ltr">{totalWeight.toFixed(2)}g</span>
             </div>
-            <hr className="border-gray-700 my-4" />
+            <hr className="border-gray-700 dark:border-white/10 my-4" />
             <div className="flex flex-col gap-2">
               <div className="flex justify-between items-center text-xl font-bold">
-                <span>المبلغ المطلوب</span>
+                <span className="dark:text-[#F3F5F8]">المبلغ المطلوب</span>
                 {isManualTotal ? (
                   <button
                     type="button"
                     tabIndex={-1}
-                    className="text-xs font-bold text-amber-500 cursor-pointer hover:text-amber-300 underline underline-offset-2"
+                    className="text-xs font-bold text-amber-400 cursor-pointer hover:text-amber-300 underline underline-offset-2"
                     onClick={() => setIsManualTotal(false)}
                   >
                     ✏️ يدوي (عودة للتلقائي)
                   </button>
                 ) : (
-                  <span className="text-xs text-gray-400 font-normal">تلقائي</span>
+                  <span className="text-xs text-gray-400 dark:text-[#94A3B8] font-normal">تلقائي</span>
                 )}
               </div>
               <div className="relative mt-2">
@@ -994,19 +994,19 @@ function CashierTab({
                       setManualTotalAmount(Number(val));
                     }
                   }}
-                  className={`w-full text-6xl sm:text-7xl tracking-widest font-black text-center py-6 rounded-xl border-2 focus:outline-none transition-colors ${isManualTotal
-                    ? 'border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C] focus:border-[#D4AF37]'
-                    : 'border-transparent bg-transparent text-[#C9A84C] focus:border-transparent'
+                  className={`pos-total-input w-full text-6xl sm:text-7xl tracking-wider font-black text-center py-5 rounded-xl border-2 focus:outline-none transition-colors tabular-nums ${isManualTotal
+                    ? 'border-[#E5C158] bg-[#D4AF37]/15 text-[#F0D06B]'
+                    : 'border-transparent bg-transparent text-[#E5C158]'
                     }`}
                   dir="ltr"
                   placeholder="0"
                 />
-                <span className="absolute bottom-6 left-4 text-2xl text-[#C9A84C] font-black pointer-events-none">
+                <span className="absolute bottom-5 left-4 text-2xl text-[#E5C158] font-black pointer-events-none">
                   ج.م
                 </span>
               </div>
               {isManualTotal && autoGrandTotal > 0 && Number(manualTotalAmount) > 0 && (
-                <div className="mt-2 p-2 bg-[#C9A84C]/10 border border-[#C9A84C]/30 rounded-lg text-xs font-bold text-[#C9A84C] flex justify-between">
+                <div className="mt-2 p-2.5 bg-[#D4AF37]/14 border border-[#D4AF37]/35 rounded-lg text-xs font-bold text-[#F0D06B] flex justify-between tabular-nums">
                   <span>الأصلي: {parseFloat(autoGrandTotal.toFixed(2)).toLocaleString()} ج.م</span>
                   <span dir="ltr">
                     {(Number(manualTotalAmount) - autoGrandTotal).toLocaleString()} ج.م (فرق)
@@ -1021,9 +1021,13 @@ function CashierTab({
             type="button"
             disabled={cart.length === 0 || isSubmitting}
             onClick={handleCheckout}
-            className="w-full mt-6 py-4 text-lg flex items-center justify-center gap-2 px-6 bg-[#C9A84C] hover:bg-[#D4AF37] text-white rounded-md transition-all font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className={`w-full mt-6 py-4 text-lg flex items-center justify-center gap-2 px-6 rounded-xl transition-all font-bold shadow-sm ${
+              cart.length === 0 || isSubmitting
+                ? 'bg-gray-200 text-gray-500 dark:bg-[#213656] dark:text-[#7084A2] dark:border dark:border-white/10 cursor-not-allowed'
+                : 'bg-[#C9A84C] hover:bg-[#D4AF37] text-white dark:bg-[#E5C158] dark:hover:bg-[#F0D06B] dark:text-[#141109] cursor-pointer shadow-md'
+            }`}
           >
-            <CheckCircle size={18} />
+            <CheckCircle size={19} />
             <span>{isSubmitting ? 'جاري التنفيذ...' : 'إتمام البيع وطباعة الفاتورة'}</span>
           </button>
         </div>

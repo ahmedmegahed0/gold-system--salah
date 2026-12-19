@@ -4,6 +4,7 @@ import { AuthService } from '../../services/auth.service';
 import { useAuth } from '../../core/context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../../components/common/LanguageSwitcher';
+import { ThemeToggle } from '../../components/common/ThemeToggle';
 import { Eye, EyeOff } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
@@ -60,7 +61,8 @@ export const LoginPage: React.FC = () => {
     >
       <div className="absolute inset-0 bg-charcoal/40 backdrop-blur-[2px] z-0"></div>
 
-      <div className="absolute top-6 right-6 z-20">
+      <div className="absolute top-6 right-6 z-20 flex items-center gap-2.5">
+        <ThemeToggle />
         <LanguageSwitcher />
       </div>
 

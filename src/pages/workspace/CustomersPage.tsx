@@ -63,6 +63,8 @@ const ModalOverlay: React.FC<{
   );
 };
 
+
+
 /* ──────────────────────────────────────────────
    SLIDING PANEL (DRAWERS) OVERLAY
    ────────────────────────────────────────────── */
@@ -977,8 +979,8 @@ export const CustomersPage: React.FC = () => {
                       key={idx}
                       onClick={() => setCurrentPage(pageNumber)}
                       className={`w-8 h-8 rounded-lg text-sm font-bold transition-all ${currentPage === pageNumber
-                          ? 'bg-theme-customers text-white shadow-sm'
-                          : 'text-gray-500 hover:bg-white hover:text-charcoal border border-transparent hover:border-gray-200'
+                        ? 'bg-theme-customers text-white shadow-sm'
+                        : 'text-gray-500 hover:bg-white hover:text-charcoal border border-transparent hover:border-gray-200'
                         }`}
                     >
                       {pageNumber}

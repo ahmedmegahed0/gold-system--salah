@@ -3,6 +3,7 @@ import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { ThemeToggle } from '../common/ThemeToggle';
 import { 
   Box, 
   CircleDollarSign, 
@@ -73,10 +74,10 @@ const NavItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: stri
   return (
     <Link 
       to={to} 
-      className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-200 ${
+      className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-200 border-s-2 ${
         isActive 
-          ? `${theme.activeBg} ${theme.text} font-medium` 
-          : 'text-gray-600 hover:bg-gray-50 hover:text-charcoal'
+          ? `nav-item-active ${theme.activeBg} ${theme.text} font-bold border-current` 
+          : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-charcoal'
       }`}
     >
       <Icon size={20} className={isActive ? theme.text : 'text-gray-400'} />
@@ -294,7 +295,8 @@ export const AppLayout: React.FC = () => {
             </button>
             <h2 className="text-lg sm:text-xl font-bold text-charcoal hidden sm:block">{t('nav.title')}</h2>
           </div>
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <ThemeToggle />
             <LanguageSwitcher />
             {isOwner && (
               <div className="relative">

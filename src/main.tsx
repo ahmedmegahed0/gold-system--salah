@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css';
 import './core/i18n';
+import { ThemeProvider } from './core/context/ThemeContext';
 import App from './App.tsx'
 
 // Prevent number inputs from changing their value on mouse wheel scroll
@@ -17,6 +18,8 @@ document.addEventListener('wheel', function () {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </StrictMode>,
 )

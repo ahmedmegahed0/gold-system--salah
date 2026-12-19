@@ -13,6 +13,8 @@ export const ForgotPasswordPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language.startsWith('ar');
 
+
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -30,8 +32,8 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div 
-      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-light-gray" 
+    <div
+      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-light-gray"
       dir={isRtl ? 'rtl' : 'ltr'}
       style={{
         backgroundImage: 'url("/auth-bg.png")',
@@ -58,7 +60,7 @@ export const ForgotPasswordPage: React.FC = () => {
             {error}
           </div>
         )}
-        
+
         {success && (
           <div className="mb-6 p-4 bg-green-50 text-green-700 text-sm rounded-lg border border-green-100 font-medium">
             {success}

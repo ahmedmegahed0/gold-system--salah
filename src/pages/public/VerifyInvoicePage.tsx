@@ -128,14 +128,14 @@ export const VerifyInvoicePage: React.FC = () => {
   const dateParts = invoice ? formatEgyptDateParts(invoice.createdAt) : null;
   const totalWeightValue = invoice
     ? invoice.totalNetWeight ||
-      invoice.items?.reduce((sum, item) => sum + (Number(item.netWeight) || 0), 0) ||
-      0
+    invoice.items?.reduce((sum, item) => sum + (Number(item.netWeight) || 0), 0) ||
+    0
     : 0;
   const totalWeightSplit = splitGramsAndMilli(totalWeightValue);
 
   return (
     <div
-      className="min-h-screen bg-[#FAF8F4] text-[#1A1A1A] font-sans py-6 px-4 sm:py-10 print:bg-white print:p-0"
+      className="force-light min-h-screen bg-[#FAF8F4] text-[#1A1A1A] font-sans py-6 px-4 sm:py-10 print:bg-white print:p-0"
       dir="rtl"
     >
       <div className="max-w-lg mx-auto space-y-4">
