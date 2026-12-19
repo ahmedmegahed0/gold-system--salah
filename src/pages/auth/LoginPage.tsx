@@ -12,7 +12,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  
+
   const { handleOtpPending, handleLoginSuccess } = useAuth();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -26,10 +26,10 @@ export const LoginPage: React.FC = () => {
       // Call login API - backend will send OTP to user's email
       const response = await AuthService.login({ email, password });
       console.log('Login Response:', response);
-      
+
       const role = response?.role || (response as any)?.user?.role || '';
       const isEmployee = typeof role === 'string' && role.toUpperCase() === 'EMPLOYEE';
-      
+
       if (isEmployee || response.accessToken) {
         // Bypass OTP for employees or users who got a token directly
         handleLoginSuccess({ ...response, email } as any);
@@ -37,7 +37,7 @@ export const LoginPage: React.FC = () => {
       } else {
         // Store email (and any data returned) for OTP page, but do NOT authenticate
         handleOtpPending({ ...response, email });
-        
+
         // Go to OTP page for owners/others
         navigate('/otp');
       }
@@ -49,8 +49,8 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div 
-      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-light-gray" 
+    <div
+      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-light-gray"
       dir={isRtl ? 'rtl' : 'ltr'}
       style={{
         backgroundImage: 'url("/auth-bg.png")',
@@ -67,7 +67,7 @@ export const LoginPage: React.FC = () => {
       <div className="max-w-md w-full bg-white/95 backdrop-blur-xl p-10 rounded-2xl shadow-2xl border border-white/20 relative z-10">
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gold/10 text-gold mb-4 shadow-sm border border-gold/20">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
           </div>
           <h1 className="text-3xl font-extrabold text-charcoal mb-2">{t('auth.loginTitle')}</h1>
           <p className="text-sm text-gray-500 tracking-wide font-medium">{t('auth.loginSubtitle')}</p>
