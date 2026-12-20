@@ -12,8 +12,9 @@ export const BarcodeInventoryService = {
     if (data.file) {
       const formData = new FormData();
       Object.keys(data).forEach((key) => {
-        if ((data as any)[key] !== undefined && (data as any)[key] !== null) {
-          formData.append(key, (data as any)[key]);
+        const val = (data as any)[key];
+        if (val !== undefined && val !== null) {
+          formData.append(key, val instanceof File ? val : String(val));
         }
       });
       payload = formData;
@@ -52,8 +53,9 @@ export const BarcodeInventoryService = {
     if (data.file) {
       const formData = new FormData();
       Object.keys(data).forEach((key) => {
-        if ((data as any)[key] !== undefined && (data as any)[key] !== null) {
-          formData.append(key, (data as any)[key]);
+        const val = (data as any)[key];
+        if (val !== undefined && val !== null) {
+          formData.append(key, val instanceof File ? val : String(val));
         }
       });
       payload = formData;

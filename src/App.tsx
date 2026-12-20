@@ -21,6 +21,7 @@ import { EmployeesPage } from './pages/workspace/EmployeesPage';
 import { CategoriesPage } from './pages/workspace/CategoriesPage';
 import { AuditPage } from './pages/workspace/AuditPage';
 import { LedgerPage } from './pages/workspace/LedgerPage';
+import { DailyLedgerPage } from './pages/workspace/DailyLedgerPage';
 import { PurchasesLedgerPage } from './pages/workspace/PurchasesLedgerPage';
 import { ExpensesPage } from './pages/workspace/ExpensesPage';
 
@@ -64,6 +65,7 @@ const App: React.FC = () => {
               <Route index element={<Navigate to="/barcode-sales" replace />} />
 
               {/* Both Roles */}
+              <Route path="daily-ledger" element={<DailyLedgerPage />} />
               <Route path="customers" element={<CustomersPage />} />
               <Route path="suppliers" element={<SuppliersPage />} />
               <Route path="expenses" element={<ExpensesPage />} />

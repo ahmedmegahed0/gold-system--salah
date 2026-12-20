@@ -27,6 +27,14 @@ const CATEGORY_MAP: Record<ExpenseCategory, { label: string; color: string }> = 
   OTHERS: { label: 'أخرى', color: 'bg-gray-100 text-gray-600 border-gray-200' }
 };
 
+function getExpenseId(expense?: Partial<Expense> | null): string {
+  return String(expense?._id ?? expense?.id ?? '').trim();
+}
+
+function isValidExpenseId(id: string): boolean {
+  return id !== '' && id !== 'undefined' && id !== 'null';
+}
+
 export const ExpensesPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isRtl = i18n.language.startsWith('ar');
@@ -48,6 +56,7 @@ export const ExpensesPage: React.FC = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<CreateExpenseDto>({
     title: '',
@@ -92,7 +101,13 @@ export const ExpensesPage: React.FC = () => {
       setError(null);
       
       if (editingExpense) {
-        const res = await ExpenseService.updateExpense(editingExpense.id, {
+        const expenseId = getExpenseId(editingExpense);
+        if (!isValidExpenseId(expenseId)) {
+          setError('معرف المصروف غير صالح للتعديل.');
+          setIsSubmitting(false);
+          return;
+        }
+        const res = await ExpenseService.updateExpense(expenseId, {
           ...formData,
           amount: Number(formData.amount)
         });
@@ -121,6 +136,11 @@ export const ExpensesPage: React.FC = () => {
   };
 
   const handleEdit = (expense: Expense) => {
+    const expenseId = getExpenseId(expense);
+    if (!isValidExpenseId(expenseId)) {
+      setError('تعذر فتح التعديل: معرف المصروف غير صالح.');
+      return;
+    }
     setEditingExpense(expense);
     setFormData({
       title: expense.title,
@@ -132,22 +152,32 @@ export const ExpensesPage: React.FC = () => {
   };
 
   const handleDeleteClick = (expense: Expense) => {
+    const expenseId = getExpenseId(expense);
+    if (!isValidExpenseId(expenseId)) {
+      setError('تعذر حذف المصروف: معرف المصروف غير صالح.');
+      return;
+    }
+    setDeleteError(null);
     setExpenseToDelete(expense);
     setIsDeleteModalOpen(true);
   };
 
-  const confirmDelete = async () => {
-    if (!expenseToDelete) return;
+  const handleConfirmDelete = async (expenseId: string) => {
+    if (!isValidExpenseId(expenseId)) {
+      setDeleteError('معرف المصروف غير صالح.');
+      return;
+    }
     try {
       setIsDeleting(true);
-      const res = await ExpenseService.deleteExpense(expenseToDelete.id);
+      setDeleteError(null);
+      const res = await ExpenseService.deleteExpense(expenseId);
       if (res.success) {
         setIsDeleteModalOpen(false);
         setExpenseToDelete(null);
         if (isOwner) fetchExpenses();
       }
     } catch (err: any) {
-      alert(err?.response?.data?.message || err.message || 'فشل في الحذف.');
+      setDeleteError(err?.response?.data?.message || err.message || 'فشل في الحذف.');
     } finally {
       setIsDeleting(false);
     }
@@ -241,7 +271,7 @@ export const ExpensesPage: React.FC = () => {
                     </tr>
                   ) : (
                     currentExpenses.map((expense, index) => (
-                      <tr key={expense.id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-[#f4f7f4]'} hover:bg-gray-50/50 transition-colors border-b border-gray-100 last:border-0`}>
+                      <tr key={getExpenseId(expense) || `expense-${index}`} className={`${index % 2 === 0 ? 'bg-white' : 'bg-[#f4f7f4]'} hover:bg-gray-50/50 transition-colors border-b border-gray-100 last:border-0`}>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2 text-gray-500">
                             <Clock size={14} className="text-gray-400" />
@@ -482,35 +512,49 @@ export const ExpensesPage: React.FC = () => {
       )}
 
       {/* ─── Delete Confirmation Modal ─── */}
-      {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200 p-6 text-center">
-            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trash2 size={32} />
-            </div>
-            <h3 className="text-xl font-black text-charcoal mb-2">تأكيد الحذف</h3>
-            <p className="text-gray-500 font-medium mb-6">
-              هل أنت متأكد من حذف المصروف "{expenseToDelete?.title}"؟ سيتم إعادة المبلغ ({expenseToDelete?.amount} ج.م) للخزنة.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={confirmDelete}
-                disabled={isDeleting}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-all disabled:opacity-70"
-              >
-                {isDeleting ? <Loader2 size={18} className="animate-spin" /> : 'نعم، احذف'}
-              </button>
-              <button
-                onClick={() => setIsDeleteModalOpen(false)}
-                disabled={isDeleting}
-                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 py-3 rounded-xl font-bold transition-all disabled:opacity-70"
-              >
-                إلغاء
-              </button>
+      {isDeleteModalOpen && (() => {
+        const targetExpenseId = getExpenseId(expenseToDelete);
+        const hasValidId = isValidExpenseId(targetExpenseId);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/40 backdrop-blur-sm p-4">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200 p-6 text-center">
+              <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Trash2 size={32} />
+              </div>
+              <h3 className="text-xl font-black text-charcoal mb-2">تأكيد الحذف</h3>
+              <p className="text-gray-500 font-medium mb-4">
+                هل أنت متأكد من حذف المصروف "{expenseToDelete?.title}"؟ سيتم إعادة المبلغ ({expenseToDelete?.amount} ج.م) للخزنة.
+              </p>
+              {(!hasValidId || deleteError) && (
+                <div className="mb-4 p-3 bg-red-50 text-red-600 border border-red-100 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                  <ShieldAlert size={16} />
+                  <span>{deleteError || 'معرف المصروف غير صالح ولا يمكن إتمام الحذف.'}</span>
+                </div>
+              )}
+              <div className="flex gap-3">
+                <button
+                  onClick={() => handleConfirmDelete(targetExpenseId)}
+                  disabled={isDeleting || !hasValidId}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isDeleting ? <Loader2 size={18} className="animate-spin" /> : 'نعم، احذف'}
+                </button>
+                <button
+                  onClick={() => {
+                    setIsDeleteModalOpen(false);
+                    setDeleteError(null);
+                  }}
+                  disabled={isDeleting}
+                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 py-3 rounded-xl font-bold transition-all disabled:opacity-70"
+                >
+                  إلغاء
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

@@ -25,7 +25,8 @@ import {
   Truck,
   Gem,
   Vault,
-  FileBarChart2
+  FileBarChart2,
+  BookOpen
 } from 'lucide-react';
 import { useLiveNotifications } from '../../hooks/useLiveNotifications';
 import { useNotificationsStore } from '../../store/notifications.store';
@@ -48,6 +49,7 @@ const THEME_COLORS: Record<string, { bg: string; text: string; activeBg: string 
   '/employees':     { bg: 'bg-theme-employees/10', text: 'text-theme-employees', activeBg: 'bg-theme-employees/10' },
   '/audit':         { bg: 'bg-theme-movements/10',  text: 'text-theme-movements',  activeBg: 'bg-theme-movements/10' },
   '/ledger':        { bg: 'bg-gold/10',             text: 'text-gold',             activeBg: 'bg-gold/10' },
+  '/daily-ledger':  { bg: 'bg-gold/10',             text: 'text-gold',             activeBg: 'bg-gold/10' },
   '/purchases-ledger': { bg: 'bg-gold/10',          text: 'text-gold',             activeBg: 'bg-gold/10' },
   '/profits-ledger':   { bg: 'bg-purple-50',        text: 'text-purple-600',       activeBg: 'bg-purple-50' },
   '/expenses':      { bg: 'bg-amber-50',            text: 'text-amber-600',        activeBg: 'bg-amber-50' },
@@ -155,6 +157,7 @@ export const AppLayout: React.FC = () => {
               <NavItem to="/barcode-inventory" icon={Barcode} label="مخزن الباركود" />
               <NavItem to="/barcode-sales" icon={ShoppingCart} label="بيع قطع بالباركود" />
               <NavItem to="/barcode-invoices" icon={FileText} label="فواتير الباركود" />
+              <NavItem to="/daily-ledger" icon={BookOpen} label="الدفتر اليومي" />
 
               {/* ── New Gold ── */}
               <div className="pt-4 pb-1">
@@ -164,6 +167,7 @@ export const AppLayout: React.FC = () => {
               </div>
               <NavItem to="/inventory" icon={Box} label={t('nav.inventory')} />
               <NavItem to="/categories" icon={Tags} label={t('nav.categories')} />
+              <NavItem to="/scrap-purchases" icon={Receipt} label="دفتر مشتريات العلبة" />
 
               {/* ── Bullion ── */}
               <div className="pt-4 pb-1">
@@ -184,7 +188,6 @@ export const AppLayout: React.FC = () => {
                 </span>
               </div>
               <NavItem to="/scrap" icon={CircleDollarSign} label={t('nav.scrap')} />
-              <NavItem to="/scrap-purchases" icon={Receipt} label="دفتر المشتريات" />
               <NavItem to="/scrap-sales" icon={ShoppingCart} label={t('nav.scrapSales')} />
               <NavItem to="/scrap-invoices" icon={FileText} label={t('nav.scrapInvoices')} />
 
@@ -235,15 +238,16 @@ export const AppLayout: React.FC = () => {
               <NavItem to="/barcode-inventory" icon={Barcode} label="مخزن الباركود" />
               <NavItem to="/barcode-sales" icon={ShoppingCart} label="بيع قطع بالباركود" />
               <NavItem to="/barcode-invoices" icon={FileText} label="فواتير الباركود" />
+              <NavItem to="/daily-ledger" icon={BookOpen} label="الدفتر اليومي" />
               <div className="border-t border-gray-100 my-2"></div>
               <NavItem to="/inventory" icon={Box} label={t('nav.inventory')} />
+              <NavItem to="/scrap-purchases" icon={Receipt} label="دفتر مشتريات العلبة" />
               <div className="border-t border-gray-100 my-2"></div>
               <NavItem to="/bullion-inventory" icon={Box} label="مخزن السبايك" />
               <NavItem to="/bullion-sales" icon={ShoppingCart} label="بيع سبايك/جنيهات" />
               <NavItem to="/bullion-invoices" icon={FileText} label="فواتير السبايك" />
               <div className="border-t border-gray-100 my-2"></div>
               <NavItem to="/scrap" icon={CircleDollarSign} label={t('nav.scrap')} />
-              <NavItem to="/scrap-purchases" icon={Receipt} label="دفتر المشتريات" />
               <NavItem to="/scrap-sales" icon={ShoppingCart} label={t('nav.scrapSales')} />
               <NavItem to="/scrap-invoices" icon={FileText} label={t('nav.scrapInvoices')} />
               <NavItem to="/customers" icon={Users} label={t('nav.customers')} />

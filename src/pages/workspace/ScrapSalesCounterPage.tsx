@@ -207,7 +207,7 @@ export const ScrapSalesCounterPage: React.FC = () => {
           sellerName={actionByName}
           totalAmount={successInvoice.totalPrice || 0}
           items={[{
-            name: `ذهب كسر عيار ${successInvoice.karat || 21}`,
+            name: `تصفيات عيار ${successInvoice.karat || 21}`,
             karat: successInvoice.karat || '---',
             weight: successInvoice.weight || 0,
             price: successInvoice.totalPrice || 0,

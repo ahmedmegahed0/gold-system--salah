@@ -10,11 +10,13 @@ export type UpdateExpenseDto = Partial<CreateExpenseDto>;
 
 export interface Expense {
   id: string;
+  _id?: string;
   title: string;
   amount: number;
   category: ExpenseCategory;
   actionBy: {
     id: string;
+    _id?: string;
     fullName: string;
     role: string;
   };

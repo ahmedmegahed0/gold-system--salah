@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
-
+import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Plus, AlertCircle, Loader2, Info, X, Edit2, 
   Trash2, Receipt, Search 
 } from 'lucide-react';
+import { CompactPagination } from '../../components/common/CompactPagination';
 import { useAuth } from '../../core/context/AuthContext';
 import { useScrapPurchases } from '../../hooks/useScrapPurchases';
 import type { CreateScrapPurchaseDto, ScrapPurchase } from '../../common/types/scrap-purchases.types';
@@ -35,6 +36,8 @@ const InlineModal: React.FC<{
 };
 
 export const ScrapPurchasesPage: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isRtl = i18n.language.startsWith('ar');
   const { user } = useAuth();
   const isOwner = user?.role === 'OWNER';
 
@@ -53,6 +56,8 @@ export const ScrapPurchasesPage: React.FC = () => {
   } = useScrapPurchases();
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     fetchPurchases();
@@ -60,8 +65,16 @@ export const ScrapPurchasesPage: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setCurrentPage(1);
     fetchPurchases(searchTerm);
   };
+
+  const totalPages = Math.max(1, Math.ceil(purchases.length / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const paginatedPurchases = useMemo(() => {
+    const startIndex = (safeCurrentPage - 1) * pageSize;
+    return purchases.slice(startIndex, startIndex + pageSize);
+  }, [purchases, safeCurrentPage, pageSize]);
 
   // Modal State for Create/Edit Purchase
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
@@ -136,79 +149,87 @@ export const ScrapPurchasesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-charcoal flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-theme-scrap/10 text-theme-scrap">
-              <Receipt size={24} />
-            </div>
-            دفتر مشتريات الذهب الكسر
-          </h1>
-          <p className="text-gray-400 text-sm mt-1 mr-14">
-            تسجيل كافة مشتريات الكسر من الزبائن، يخصم مباشرة من الخزنة ويضيف لمخزون الكسر.
-          </p>
-        </div>
-        
-        <div className="bg-white/50 border border-theme-scrap/20 rounded-xl px-6 py-4 flex flex-1 items-center justify-between gap-6 shadow-sm overflow-x-auto">
-          <div className="flex gap-6 sm:gap-8 min-w-max">
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-gray-500 mb-1">إجمالي مشتريات اليوم</span>
-              <div className="flex items-baseline gap-1" dir="ltr">
-                <span className="text-2xl sm:text-3xl font-black text-theme-scrap">{todayTotalWeight.toFixed(2)}</span>
-                <span className="text-sm font-bold text-gray-400">g</span>
-              </div>
-            </div>
-            <div className="flex flex-col border-r border-gray-200 pr-6 sm:pr-8">
-              <span className="text-sm font-bold text-gray-500 mb-1">عيار 24</span>
-              <div className="flex items-baseline gap-1" dir="ltr">
-                <span className="text-2xl sm:text-3xl font-black text-gold">{todayWeight24.toFixed(2)}</span>
-                <span className="text-sm font-bold text-gray-400">g</span>
-              </div>
-            </div>
-            <div className="flex flex-col border-r border-gray-200 pr-6 sm:pr-8">
-              <span className="text-sm font-bold text-gray-500 mb-1">عيار 21</span>
-              <div className="flex items-baseline gap-1" dir="ltr">
-                <span className="text-2xl sm:text-3xl font-black text-gold">{todayWeight21.toFixed(2)}</span>
-                <span className="text-sm font-bold text-gray-400">g</span>
-              </div>
-            </div>
-            <div className="flex flex-col border-r border-gray-200 pr-6 sm:pr-8">
-              <span className="text-sm font-bold text-gray-500 mb-1">عيار 18</span>
-              <div className="flex items-baseline gap-1" dir="ltr">
-                <span className="text-2xl sm:text-3xl font-black text-gold">{todayWeight18.toFixed(2)}</span>
-                <span className="text-sm font-bold text-gray-400">g</span>
-              </div>
-            </div>
-          </div>
-          <div className="w-12 h-12 bg-theme-scrap/10 rounded-full flex items-center justify-center text-theme-scrap shrink-0 hidden lg:flex">
+    <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
+      {/* Header Row */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-theme-scrap/10 text-theme-scrap shrink-0">
             <Receipt size={24} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-charcoal">
+              دفتر مشتريات العلبة
+            </h1>
+            <p className="text-gray-400 text-sm mt-1">
+              تسجيل كافة مشتريات الكسر من الزبائن، يخصم مباشرة من الخزنة ويضيف لمخزون الكسر.
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-          <form onSubmit={handleSearch} className="relative w-full sm:w-64">
+        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <form onSubmit={handleSearch} className="relative w-full sm:w-72">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="بحث بالاسم أو الرقم..."
-              className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-theme-scrap focus:border-transparent text-charcoal font-medium"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-theme-scrap focus:border-transparent text-charcoal font-medium"
             />
-            <button 
-              type="submit" 
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-theme-scrap"
+            <button
+              type="submit"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-theme-scrap cursor-pointer"
+              aria-label="بحث"
             >
               <Search size={18} />
             </button>
           </form>
           <button
             onClick={openCreatePurchaseModal}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-theme-scrap hover:bg-theme-scrap/90 text-white rounded-xl font-bold transition-all shadow-sm shadow-theme-scrap/20"
+            className="flex items-center justify-center gap-2 px-6 py-2.5 bg-theme-scrap hover:bg-theme-scrap/90 text-white rounded-xl font-bold transition-all shadow-sm shadow-theme-scrap/20 whitespace-nowrap cursor-pointer"
           >
             <Plus size={18} />
             شراء كسر جديد
           </button>
+        </div>
+      </div>
+
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl border border-theme-scrap/20 shadow-sm px-5 py-4 flex items-center justify-between gap-3">
+          <div className="flex flex-col">
+            <span className="text-xs sm:text-sm font-bold text-gray-500 mb-1">إجمالي مشتريات اليوم</span>
+            <div className="flex items-baseline gap-1 tabular-nums" dir="ltr">
+              <span className="text-2xl font-black text-theme-scrap">{todayTotalWeight.toFixed(2)}</span>
+              <span className="text-xs font-bold text-gray-400">g</span>
+            </div>
+          </div>
+          <div className="w-10 h-10 bg-theme-scrap/10 rounded-xl flex items-center justify-center text-theme-scrap shrink-0">
+            <Receipt size={20} />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4 flex flex-col">
+          <span className="text-xs sm:text-sm font-bold text-gray-500 mb-1">عيار 24</span>
+          <div className="flex items-baseline gap-1 tabular-nums" dir="ltr">
+            <span className="text-2xl font-black text-gold">{todayWeight24.toFixed(2)}</span>
+            <span className="text-xs font-bold text-gray-400">g</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4 flex flex-col">
+          <span className="text-xs sm:text-sm font-bold text-gray-500 mb-1">عيار 21</span>
+          <div className="flex items-baseline gap-1 tabular-nums" dir="ltr">
+            <span className="text-2xl font-black text-gold">{todayWeight21.toFixed(2)}</span>
+            <span className="text-xs font-bold text-gray-400">g</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4 flex flex-col">
+          <span className="text-xs sm:text-sm font-bold text-gray-500 mb-1">عيار 18</span>
+          <div className="flex items-baseline gap-1 tabular-nums" dir="ltr">
+            <span className="text-2xl font-black text-gold">{todayWeight18.toFixed(2)}</span>
+            <span className="text-xs font-bold text-gray-400">g</span>
+          </div>
         </div>
       </div>
 
@@ -242,7 +263,7 @@ export const ScrapPurchasesPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {purchases.length === 0 ? (
+                {paginatedPurchases.length === 0 ? (
                   <tr>
                     <td colSpan={9}>
                       <div className="p-10 text-center text-gray-400 flex flex-col items-center justify-center">
@@ -252,34 +273,34 @@ export const ScrapPurchasesPage: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  purchases.map(p => {
+                  paginatedPurchases.map((p, index) => {
                      const empName = typeof p.actionBy === 'object' ? p.actionBy.fullName : '---';
                      return (
-                      <tr key={p._id} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-6 py-4 font-mono text-sm text-theme-scrap font-bold">
+                      <tr key={p._id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-[#f4f7f4]/60'} hover:bg-gray-50/80 transition-colors`}>
+                        <td className="px-6 py-4 font-mono text-sm text-theme-scrap font-bold tabular-nums">
                           {p.purchaseNumber}
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex flex-col">
                             <span className="font-bold text-charcoal">{p.customerName || (p as any).clientName || (p as any).sellerName || 'بدون اسم'}</span>
-                            {p.customerPhone && <span className="text-xs text-gray-500" dir="ltr">{p.customerPhone}</span>}
+                            {p.customerPhone && <span className="text-xs text-gray-500 tabular-nums" dir="ltr">{p.customerPhone}</span>}
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-sm font-bold bg-gold/10 text-gold" dir="ltr">
+                          <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-sm font-bold bg-gold/10 text-gold tabular-nums" dir="ltr">
                             {p.karat}K
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="font-bold text-charcoal" dir="ltr">{p.weight}g</span>
+                          <span className="font-bold text-charcoal tabular-nums" dir="ltr">{p.weight}g</span>
                         </td>
-                        <td className="px-6 py-4 font-bold text-charcoal">
+                        <td className="px-6 py-4 font-bold text-charcoal tabular-nums">
                           {Math.floor(p.totalPrice).toLocaleString('en-US', { maximumFractionDigits: 0 })} ج.م
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-600">
                           {empName}
                         </td>
-                        <td className="px-6 py-4 text-sm text-gray-500" dir="ltr">
+                        <td className="px-6 py-4 text-sm text-gray-500 tabular-nums" dir="ltr">
                           {new Date(p.createdAt).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-500 max-w-[150px] truncate" title={p.notes}>
@@ -290,14 +311,14 @@ export const ScrapPurchasesPage: React.FC = () => {
                             <div className="flex items-center justify-center gap-2">
                               <button
                                 onClick={() => openEditPurchaseModal(p)}
-                                className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                                className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
                                 title="تعديل"
                               >
                                 <Edit2 size={16} />
                               </button>
                               <button
                                 onClick={() => handleDeletePurchase(p._id, p.purchaseNumber)}
-                                className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                 title="حذف"
                               >
                                 <Trash2 size={16} />
@@ -314,6 +335,23 @@ export const ScrapPurchasesPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+        )}
+
+        {purchases.length > 0 && !loadingPurchases && (
+          <CompactPagination
+            currentPage={safeCurrentPage}
+            totalPages={totalPages}
+            totalItems={purchases.length}
+            pageSize={pageSize}
+            pageSizeOptions={[10, 20, 50]}
+            onPageChange={(page) => setCurrentPage(page)}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }}
+            isRtl={isRtl}
+            isLoading={loadingPurchases}
+          />
         )}
       </div>
 

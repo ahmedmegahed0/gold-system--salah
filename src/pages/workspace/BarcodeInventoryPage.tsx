@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Plus, Edit, Archive, Printer,
   ShoppingCart, ScanLine, X, AlertCircle,
@@ -39,6 +40,7 @@ const OutlineButton = ({ children, onClick, className = '', icon: Icon }: any) =
 
 // --- MAIN PAGE COMPONENT ---
 export function BarcodeInventoryPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isOwner = user?.role === 'OWNER';
   const { categories } = useCategories();
@@ -110,9 +112,8 @@ export function BarcodeInventoryPage() {
   };
 
   const handleAddToSale = (item: BarcodeItem) => {
-    // Placeholder callback for add to sale
-    alert(`تمت إضافة القطعة (${item.barcode}) إلى سلة البيع بنجاح`);
     setScannedResult(null);
+    navigate('/barcode-sales', { state: { addBarcode: item.barcode } });
   };
 
   const openPrintTag = async (item: BarcodeItem) => {
@@ -1049,7 +1050,7 @@ function ItemFormModal({ isOpen, onClose, initialData, onSubmit }: ItemFormModal
         title: formData.title.trim(),
         karat: (Number(formData.karat) || 21) as 18 | 21 | 24,
         grossWeight: parsedGross,
-        tagWeight: parsedTag > 0 ? parsedTag : undefined,
+        tagWeight: Number.isFinite(parsedTag) && parsedTag >= 0 ? parsedTag : 0,
         makingChargePerGram: Number(formData.makingChargePerGram) || 0,
         category: formData.category,
         companyName: formData.companyName?.trim() || '',
