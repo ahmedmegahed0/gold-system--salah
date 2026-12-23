@@ -79,13 +79,16 @@ export interface CreateQuickExpenseDto {
 
 export interface LinkExchangeDto {
   barcodeInvoiceId: string;
-  scrapPurchaseId: string;
+  scrapPurchaseIds: string[];
+  reverseScrapSafeOutflow?: boolean;
 }
 
 export interface LinkExchangeResult {
   exchangeGroupId: string;
   invoiceNumber: string;
-  purchaseNumber: string;
+  purchaseNumber?: string;
+  purchaseNumbers?: string[];
+  linkedPurchasesCount?: number;
   newGoldTotal: number;
   scrapDiscount: number;
   netIncreasePaid: number;

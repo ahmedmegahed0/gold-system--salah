@@ -81,7 +81,16 @@ export const DailyLedgerService = {
     return unwrapEnvelope(response.data);
   },
 
-  linkExchange: async (body: LinkExchangeDto): Promise<LinkExchangeResult> => {
+  linkExchange: async (
+    barcodeInvoiceId: string,
+    scrapPurchaseIds: string[],
+    reverseScrapSafeOutflow = true
+  ): Promise<LinkExchangeResult> => {
+    const body: LinkExchangeDto = {
+      barcodeInvoiceId,
+      scrapPurchaseIds,
+      reverseScrapSafeOutflow,
+    };
     const response = await apiClient.post<ApiEnvelope<LinkExchangeResult> | LinkExchangeResult>(
       '/daily-ledger/link-exchange',
       body

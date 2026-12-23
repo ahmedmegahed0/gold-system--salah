@@ -17,16 +17,18 @@ export const ScrapSalesCounterPage: React.FC = () => {
   
 
   // Data State
-  const { customers } = useCustomers();
+  const { customers, fetchCustomers } = useCustomers();
   
   // Form State
-  const [customerSearch, setCustomerSearch] = useState('');
+  const [customerNameInput, setCustomerNameInput] = useState('');
+  const [customerPhoneInput, setCustomerPhoneInput] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [buyPayload, setBuyPayload] = useState({
     karat: 21 as 18 | 21 | 24,
+    itemDescription: '',
     weight: 0,
     goldPriceToday: '' as number | '',
     makingChargesPerGram: '' as number | ''
@@ -53,25 +55,32 @@ export const ScrapSalesCounterPage: React.FC = () => {
   }, []);
 
   const filteredCustomers = useMemo(() => {
-    if (!customerSearch) return customers.slice(0, 100);
+    const query = customerNameInput.trim().toLowerCase();
+    if (!query) return customers.slice(0, 100);
     return customers.filter(c => 
-      c.fullName.includes(customerSearch) || 
-      (c.phoneNumber && c.phoneNumber.includes(customerSearch))
+      c.fullName.toLowerCase().includes(query) || 
+      (c.phoneNumber && c.phoneNumber.toLowerCase().includes(query))
     ).slice(0, 100);
-  }, [customers, customerSearch]);
+  }, [customers, customerNameInput]);
 
 
 
   const handleCustomerSelect = (customer: Customer) => {
     setSelectedCustomer(customer);
-    setCustomerSearch('');
+    setCustomerNameInput(customer.fullName);
+    setCustomerPhoneInput(customer.phoneNumber || '');
     setShowCustomerDropdown(false);
+    setError(null);
   };
 
   const handleCheckout = async () => {
     setError(null);
-    if (!selectedCustomer) {
-      setError('الرجاء اختيار العميل');
+    const trimmedCustomerName = customerNameInput.trim();
+    const trimmedCustomerPhone = customerPhoneInput.trim();
+    const trimmedDescription = buyPayload.itemDescription.trim();
+
+    if (!selectedCustomer && !trimmedCustomerName) {
+      setError('الرجاء اختيار عميل مسجل أو كتابة اسم العميل');
       return;
     }
     if (buyPayload.weight <= 0 || buyPayload.goldPriceToday === '' || buyPayload.goldPriceToday < 0) {
@@ -101,7 +110,13 @@ export const ScrapSalesCounterPage: React.FC = () => {
     setSubmitting(true);
     try {
       const payload = {
-        customer: selectedCustomer._id || selectedCustomer.id!,
+        ...(selectedCustomer
+          ? { customer: selectedCustomer._id || selectedCustomer.id! }
+          : {
+              customerName: trimmedCustomerName,
+              ...(trimmedCustomerPhone ? { customerPhone: trimmedCustomerPhone } : {}),
+            }),
+        ...(trimmedDescription ? { itemDescription: trimmedDescription } : {}),
         karat: buyPayload.karat,
         weight: buyPayload.weight,
         goldPriceToday: Number(buyPayload.goldPriceToday),
@@ -111,6 +126,8 @@ export const ScrapSalesCounterPage: React.FC = () => {
       
       const invoice = await ScrapInvoiceService.createScrapInvoice(payload);
       setSuccessInvoice(invoice);
+      // Refresh customers list in the background so auto-created customers appear immediately
+      void fetchCustomers();
     } catch (err: any) {
       console.error("Scrap Sales Error:", err.response?.data || err);
       let errorMsg = 'حدث خطأ أثناء إصدار فاتورة الكسر';
@@ -161,17 +178,35 @@ export const ScrapSalesCounterPage: React.FC = () => {
   const handleResetSale = () => {
     setSuccessInvoice(null);
     setSelectedCustomer(null);
-    setBuyPayload({ karat: 21, weight: 0, goldPriceToday: '', makingChargesPerGram: '' });
+    setCustomerNameInput('');
+    setCustomerPhoneInput('');
+    setShowCustomerDropdown(false);
+    setBuyPayload({ karat: 21, itemDescription: '', weight: 0, goldPriceToday: '', makingChargesPerGram: '' });
     setTotalAmount('');
     setIsManualTotal(false);
   };
 
   // ✅ Printable Success Invoice
   if (successInvoice) {
-    const customerName = typeof successInvoice.customer === 'object' ? successInvoice.customer.fullName : selectedCustomer?.fullName || '---';
+    const customerName =
+      (typeof successInvoice.customer === 'object' ? successInvoice.customer?.fullName : undefined) ||
+      successInvoice.customerName ||
+      selectedCustomer?.fullName ||
+      customerNameInput.trim() ||
+      '---';
+    const customerPhone =
+      (typeof successInvoice.customer === 'object' ? successInvoice.customer?.phoneNumber : undefined) ||
+      successInvoice.customerPhone ||
+      selectedCustomer?.phoneNumber ||
+      customerPhoneInput.trim() ||
+      '';
     const invoiceNumber = successInvoice.invoiceNumber || (successInvoice._id || successInvoice.id)?.substring(0,8).toUpperCase();
     const dateStr = new Date(successInvoice.createdAt || Date.now()).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
     const actionByName = user ? (user.role === 'OWNER' ? 'Owner' : (user.fullName || 'النظام')) : 'النظام';
+    const itemDesc = (successInvoice.itemDescription ?? buyPayload.itemDescription).trim();
+    const itemLabel =
+      successInvoice.displayItemLabel ||
+      `${itemDesc ? `${itemDesc} ` : ''}تصفيات عيار ${successInvoice.karat || 21}`;
     
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] animate-in fade-in zoom-in-95 print:min-h-0 print:block print:p-0">
@@ -202,12 +237,12 @@ export const ScrapSalesCounterPage: React.FC = () => {
           invoiceNumber={invoiceNumber || ''}
           date={dateStr}
           customerName={customerName}
-          customerPhone={selectedCustomer?.phoneNumber || ''}
+          customerPhone={customerPhone}
           customerAddress={selectedCustomer?.address || ''}
           sellerName={actionByName}
           totalAmount={successInvoice.totalPrice || 0}
           items={[{
-            name: `تصفيات عيار ${successInvoice.karat || 21}`,
+            name: itemLabel,
             karat: successInvoice.karat || '---',
             weight: successInvoice.weight || 0,
             price: successInvoice.totalPrice || 0,
@@ -261,52 +296,101 @@ export const ScrapSalesCounterPage: React.FC = () => {
               <UserPlus size={18} className="text-gold" />
               بيانات العميل
             </h3>
-            
-            {!selectedCustomer ? (
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="relative" ref={dropdownRef}>
+                <label className="block text-sm font-bold text-gray-600 mb-2">
+                  اسم العميل *
+                  {selectedCustomer && (
+                    <span className="mr-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      عميل مسجل
+                    </span>
+                  )}
+                </label>
                 <div className="relative">
                   <input
                     type="text"
-                    value={customerSearch}
+                    value={customerNameInput}
                     onChange={(e) => {
-                      setCustomerSearch(e.target.value);
+                      const val = e.target.value;
+                      setCustomerNameInput(val);
+                      if (selectedCustomer && val !== selectedCustomer.fullName) {
+                        setSelectedCustomer(null);
+                      }
                       setShowCustomerDropdown(true);
+                      setError(null);
                     }}
                     onFocus={() => setShowCustomerDropdown(true)}
-                    placeholder="ابحث عن العميل بالاسم أو رقم الهاتف..."
-                    className={`w-full py-3.5 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-0 focus:border-gold transition-colors ${isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4'}`}
+                    placeholder="اكتب اسم العميل أو ابحث في القائمة..."
+                    className={`w-full py-3.5 border-2 rounded-xl text-sm font-bold text-charcoal focus:outline-none focus:ring-0 transition-colors ${
+                      selectedCustomer ? 'border-emerald-300 bg-emerald-50/30 focus:border-emerald-400' : 'border-gray-100 bg-white focus:border-gold'
+                    } ${isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4'}`}
                   />
                   <Search size={18} className={`absolute top-4 text-gray-400 ${isRtl ? 'right-4' : 'left-4'}`} />
                 </div>
 
-                {showCustomerDropdown && customerSearch !== null && (
+                {showCustomerDropdown && (
                   <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl z-20 max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-2">
                     {filteredCustomers.length > 0 ? (
                       filteredCustomers.map(c => (
                         <div
                           key={c._id || c.id}
                           onClick={() => handleCustomerSelect(c)}
-                          className="p-4 hover:bg-gold/5 cursor-pointer flex flex-col border-b border-gray-50 last:border-0 transition-colors"
+                          className="p-3.5 hover:bg-gold/5 cursor-pointer flex items-center justify-between gap-2 border-b border-gray-50 last:border-0 transition-colors"
                         >
-                          <span className="font-bold text-base text-charcoal">{c.fullName}</span>
-                          <span className="text-sm text-gray-500 mt-1" dir="ltr">{c.phoneNumber}</span>
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-bold text-sm text-charcoal truncate">{c.fullName}</span>
+                            {c.phoneNumber && (
+                              <span className="text-xs text-gray-500 mt-0.5 tabular-nums" dir="ltr">{c.phoneNumber}</span>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-bold text-theme-scrap bg-theme-scrap/10 px-2 py-0.5 rounded-md shrink-0">
+                            اختيار
+                          </span>
                         </div>
                       ))
                     ) : (
-                      <div className="p-4 text-center text-sm text-gray-500">لا يوجد عملاء مطابقين للبحث.</div>
+                      <div className="p-4 text-center text-sm text-gray-500">
+                        لا يوجد عميل مطابق — سيتم تسجيله تلقائياً عند الحفظ.
+                      </div>
                     )}
                   </div>
                 )}
               </div>
-            ) : (
-              <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 flex items-center justify-between">
-                <div>
-                  <span className="block font-black text-charcoal text-xl mb-1">{selectedCustomer.fullName}</span>
-                  <span className="block text-base text-gray-500 font-semibold" dir="ltr">{selectedCustomer.phoneNumber}</span>
-                </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-600 mb-2">
+                  رقم الهاتف (اختياري)
+                </label>
+                <input
+                  type="tel"
+                  value={customerPhoneInput}
+                  onChange={(e) => {
+                    setCustomerPhoneInput(e.target.value);
+                    if (selectedCustomer && e.target.value !== (selectedCustomer.phoneNumber || '')) {
+                      setSelectedCustomer(null);
+                    }
+                  }}
+                  placeholder="مثال: 01012345678"
+                  dir="ltr"
+                  className="w-full py-3.5 px-4 bg-white border-2 border-gray-100 rounded-xl text-sm font-bold text-charcoal focus:outline-none focus:border-gold transition-colors tabular-nums"
+                />
+              </div>
+            </div>
+
+            {selectedCustomer && (
+              <div className="flex items-center justify-between px-4 py-2 bg-gray-50 rounded-xl border border-gray-200 text-xs">
+                <span className="text-gray-600 font-semibold">
+                  تم ربط الفاتورة بالعميل المسجل: <strong className="text-charcoal">{selectedCustomer.fullName}</strong>
+                </span>
                 <button
-                  onClick={() => setSelectedCustomer(null)}
-                  className="px-4 py-2 text-sm font-bold text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                  type="button"
+                  onClick={() => {
+                    setSelectedCustomer(null);
+                    setCustomerNameInput('');
+                    setCustomerPhoneInput('');
+                  }}
+                  className="font-bold text-red-500 hover:bg-red-50 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                 >
                   تغيير العميل
                 </button>
@@ -348,9 +432,28 @@ export const ScrapSalesCounterPage: React.FC = () => {
                   min="0.01"
                   value={buyPayload.weight || ''}
                   onChange={(e) => setBuyPayload({ ...buyPayload, weight: parseFloat(e.target.value) || 0 })}
-                  className="w-full py-3.5 px-4 bg-white border-2 border-gray-100 rounded-xl text-base focus:outline-none focus:border-theme-scrap font-black text-theme-scrap text-center text-xl"
+                  className="w-full py-3.5 px-4 bg-white border-2 border-gray-100 rounded-xl text-base focus:outline-none focus:border-theme-scrap font-black text-theme-scrap text-center text-xl tabular-nums"
                   dir="ltr"
                 />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-base font-bold text-gray-600 mb-2">وصف القطعة / الصنف (اختياري)</label>
+                <input
+                  type="text"
+                  value={buyPayload.itemDescription}
+                  onChange={(e) => setBuyPayload({ ...buyPayload, itemDescription: e.target.value })}
+                  placeholder='مثال: "خاتم"، "حلق"، "غويشة"'
+                  className="w-full py-3 px-4 bg-white border-2 border-gray-100 rounded-xl text-sm font-bold text-charcoal focus:outline-none focus:border-theme-scrap transition-colors"
+                />
+                <p className="text-xs text-gray-400 mt-1.5 font-medium">
+                  سيظهر في الفاتورة المطبوعة:{' '}
+                  <strong className="text-charcoal">
+                    {buyPayload.itemDescription.trim()
+                      ? `${buyPayload.itemDescription.trim()} تصفيات عيار ${buyPayload.karat}`
+                      : `تصفيات عيار ${buyPayload.karat}`}
+                  </strong>
+                </p>
               </div>
             </div>
           </div>

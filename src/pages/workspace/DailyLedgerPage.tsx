@@ -167,7 +167,7 @@ export const DailyLedgerPage: React.FC = () => {
   const [isSavingExpense, setIsSavingExpense] = useState<boolean>(false);
 
   const [exchangeInvoice, setExchangeInvoice] = useState<DailyLedgerInflowRow | null>(null);
-  const [selectedScrapId, setSelectedScrapId] = useState<string>('');
+  const [selectedPurchaseIds, setSelectedPurchaseIds] = useState<string[]>([]);
   const [exchangeError, setExchangeError] = useState<string | null>(null);
   const [isLinkingExchange, setIsLinkingExchange] = useState<boolean>(false);
 
@@ -322,16 +322,35 @@ export const DailyLedgerPage: React.FC = () => {
   // --- Link Exchange Modal handlers ---
   const openExchangeModal = (row: DailyLedgerInflowRow) => {
     setExchangeInvoice(row);
-    setSelectedScrapId('');
+    setSelectedPurchaseIds([]);
     setExchangeError(null);
   };
+
+  const toggleScrapPurchaseSelection = (purchaseId: string) => {
+    setSelectedPurchaseIds((prev) =>
+      prev.includes(purchaseId)
+        ? prev.filter((id) => id !== purchaseId)
+        : [...prev, purchaseId]
+    );
+    setExchangeError(null);
+  };
+
+  const selectedScrapTotal = useMemo(() => {
+    const selectedSet = new Set(selectedPurchaseIds);
+    return parseFloat(
+      availableScrapPurchases
+        .filter((s) => selectedSet.has(s.id))
+        .reduce((sum, s) => sum + Number(s.amount || 0), 0)
+        .toFixed(2)
+    );
+  }, [availableScrapPurchases, selectedPurchaseIds]);
 
   const handleConfirmLinkExchange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!exchangeInvoice || isLinkingExchange) return;
 
-    if (!selectedScrapId) {
-      setExchangeError('يرجى اختيار عملية شراء الكسر المراد ربطها');
+    if (selectedPurchaseIds.length === 0) {
+      setExchangeError('يرجى اختيار عملية شراء كسر واحدة على الأقل');
       return;
     }
 
@@ -339,12 +358,13 @@ export const DailyLedgerPage: React.FC = () => {
     setExchangeError(null);
 
     try {
-      await DailyLedgerService.linkExchange({
-        barcodeInvoiceId: exchangeInvoice.id,
-        scrapPurchaseId: selectedScrapId,
-      });
+      await DailyLedgerService.linkExchange(
+        exchangeInvoice.id,
+        selectedPurchaseIds,
+        true
+      );
       setExchangeInvoice(null);
-      setSelectedScrapId('');
+      setSelectedPurchaseIds([]);
       showToast('success', 'تم ربط الاستبدال واحتساب صافي الزيادة بنجاح');
       await fetchBook(selectedDate);
     } catch (err: unknown) {
@@ -1185,7 +1205,7 @@ export const DailyLedgerPage: React.FC = () => {
 
             <div className="space-y-2">
               <p className="text-sm font-bold text-charcoal">
-                اختر عملية شراء الكسر غير المربوطة في نفس اليوم:
+                اختر عملية أو أكثر من عمليات شراء الكسر غير المربوطة في نفس اليوم:
               </p>
 
               {availableScrapPurchases.length === 0 ? (
@@ -1198,7 +1218,7 @@ export const DailyLedgerPage: React.FC = () => {
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {availableScrapPurchases.map((scrap) => {
-                    const selected = selectedScrapId === scrap.id;
+                    const selected = selectedPurchaseIds.includes(scrap.id);
                     return (
                       <label
                         key={scrap.id}
@@ -1210,15 +1230,10 @@ export const DailyLedgerPage: React.FC = () => {
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
                           <input
-                            type="radio"
-                            name="scrapPurchaseId"
-                            value={scrap.id}
+                            type="checkbox"
                             checked={selected}
-                            onChange={() => {
-                              setSelectedScrapId(scrap.id);
-                              setExchangeError(null);
-                            }}
-                            className="mt-1 accent-purple-600 cursor-pointer"
+                            onChange={() => toggleScrapPurchaseSelection(scrap.id)}
+                            className="mt-1 w-4 h-4 accent-purple-600 cursor-pointer shrink-0"
                           />
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-charcoal truncate">
@@ -1251,6 +1266,44 @@ export const DailyLedgerPage: React.FC = () => {
               )}
             </div>
 
+            {/* Live Multi-Exchange Summary */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600 font-medium">عدد العمليات المختارة:</span>
+                <span className="font-black text-charcoal tabular-nums">
+                  {selectedPurchaseIds.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600 font-medium">إجمالي خصم الكسر:</span>
+                <span className="font-black text-purple-700 tabular-nums" dir="ltr">
+                  {formatCash(selectedScrapTotal)} ج.م
+                </span>
+              </div>
+              {exchangeInvoice.remainingAmount > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600 font-medium">الباقي المسجل (آجل):</span>
+                  <span className="font-bold text-amber-700 tabular-nums" dir="ltr">
+                    {formatCash(exchangeInvoice.remainingAmount)} ج.م
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between pt-1.5 border-t border-slate-200 text-sm">
+                <span className="font-bold text-charcoal">صافي المبلغ المتبقي (الزيادة):</span>
+                <span className="font-black text-emerald-700 tabular-nums" dir="ltr">
+                  {formatCash(
+                    Math.max(
+                      0,
+                      exchangeInvoice.totalAmount -
+                        selectedScrapTotal -
+                        (exchangeInvoice.remainingAmount || 0)
+                    )
+                  )}{' '}
+                  ج.م
+                </span>
+              </div>
+            </div>
+
             <div className="flex gap-3 pt-2 border-t border-gray-100">
               <button
                 type="button"
@@ -1262,11 +1315,15 @@ export const DailyLedgerPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                disabled={isLinkingExchange || !selectedScrapId || availableScrapPurchases.length === 0}
+                disabled={isLinkingExchange || selectedPurchaseIds.length === 0}
                 className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isLinkingExchange ? <Loader2 size={16} className="animate-spin" /> : <Repeat size={16} />}
-                <span>{isLinkingExchange ? 'جاري الربط...' : 'تأكيد ربط الاستبدال'}</span>
+                <span>
+                  {isLinkingExchange
+                    ? 'جاري الربط...'
+                    : `تأكيد ربط الاستبدال${selectedPurchaseIds.length > 0 ? ` (${selectedPurchaseIds.length})` : ''}`}
+                </span>
               </button>
             </div>
           </form>

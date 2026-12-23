@@ -66,11 +66,13 @@ const EditScrapInvoiceModal: React.FC<{
 }> = ({ isOpen, onClose, invoice, onSuccess }) => {
   const [formData, setFormData] = useState<{
     karat: 18 | 21 | 24;
+    itemDescription: string;
     weight: number;
     goldPriceToday: number;
     makingChargesPerGram: number;
   }>({
     karat: 21,
+    itemDescription: '',
     weight: 0,
     goldPriceToday: 0,
     makingChargesPerGram: 0,
@@ -83,6 +85,7 @@ const EditScrapInvoiceModal: React.FC<{
     if (invoice) {
       setFormData({
         karat: invoice.karat,
+        itemDescription: invoice.itemDescription || '',
         weight: invoice.weight,
         goldPriceToday: invoice.goldPriceToday || 0,
         makingChargesPerGram: invoice.makingChargesPerGram || 0,
@@ -97,13 +100,15 @@ const EditScrapInvoiceModal: React.FC<{
     setSaving(true);
     setError('');
     try {
+      const trimmedDescription = formData.itemDescription.trim();
       const payload = {
-        ...formData,
+        karat: formData.karat,
+        itemDescription: trimmedDescription,
         weight: Number(formData.weight) || 0,
         goldPriceToday: Number(formData.goldPriceToday) || 0,
         makingChargesPerGram: Number(formData.makingChargesPerGram) || 0,
       };
-      await ScrapInvoiceService.updateScrapInvoice(invoice._id || invoice.id || '', payload as any);
+      await ScrapInvoiceService.updateScrapInvoice(invoice._id || invoice.id || '', payload);
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -173,6 +178,17 @@ const EditScrapInvoiceModal: React.FC<{
               dir="ltr"
             />
           </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-charcoal mb-2">وصف القطعة / الصنف (اختياري)</label>
+          <input
+            type="text"
+            value={formData.itemDescription}
+            onChange={(e) => setFormData({ ...formData, itemDescription: e.target.value })}
+            placeholder='مثال: "خاتم"، "حلق"، "غويشة"'
+            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all bg-gray-50/50 focus:bg-white text-charcoal font-bold"
+          />
         </div>
 
         <div className="flex gap-4 pt-4 border-t border-gray-100">
@@ -551,7 +567,9 @@ export const ScrapInvoicesPage: React.FC = () => {
                 sellerName={sellerName}
                 totalAmount={viewingInvoice.totalPrice || 0}
                 items={[{
-                  name: `تصفيات عيار ${viewingInvoice.karat || 21}`,
+                  name:
+                    viewingInvoice.displayItemLabel ||
+                    `${viewingInvoice.itemDescription?.trim() ? `${viewingInvoice.itemDescription.trim()} ` : ''}تصفيات عيار ${viewingInvoice.karat || 21}`,
                   karat: viewingInvoice.karat || '---',
                   weight: viewingInvoice.weight || 0,
                   price: viewingInvoice.totalPrice || 0,

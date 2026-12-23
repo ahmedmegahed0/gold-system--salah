@@ -1,5 +1,8 @@
 export interface CreateScrapInvoiceDto {
-  customer: string;
+  customer?: string;
+  customerName?: string;
+  customerPhone?: string;
+  itemDescription?: string;
   karat: 18 | 21 | 24;
   weight: number;
   goldPriceToday: number;
@@ -14,6 +17,10 @@ export interface ScrapInvoice {
   id?: string;
   invoiceNumber: string;
   customer: string | { _id?: string; id?: string; fullName: string; phoneNumber?: string };
+  customerName?: string;
+  customerPhone?: string;
+  itemDescription?: string;
+  displayItemLabel?: string;
   karat: 18 | 21 | 24;
   weight: number;
   goldPriceToday: number;
