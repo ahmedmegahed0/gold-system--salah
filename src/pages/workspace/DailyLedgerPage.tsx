@@ -23,12 +23,15 @@ import {
   Barcode,
   Loader2,
   Banknote,
+  Search,
+  ChevronLeft,
 } from 'lucide-react';
 import { DailyLedgerService } from '../../services/daily-ledger.service';
 import type {
   DailyLedgerBook,
   DailyLedgerInflowRow,
   DailyLedgerOutflowRow,
+  ReceivableItem,
 } from '../../common/types/daily-ledger.types';
 
 const CAIRO_TZ = 'Africa/Cairo';
@@ -100,8 +103,9 @@ const ModalShell: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  maxWidthClass?: string;
   children: React.ReactNode;
-}> = ({ isOpen, onClose, title, children }) => {
+}> = ({ isOpen, onClose, title, maxWidthClass = 'max-w-lg', children }) => {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" dir="rtl">
@@ -109,7 +113,7 @@ const ModalShell: React.FC<{
         className="absolute inset-0 bg-charcoal/50 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className={`relative w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]`}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/60 shrink-0">
           <h3 className="text-lg font-bold text-charcoal">{title}</h3>
           <button
@@ -143,6 +147,14 @@ const SOURCE_BADGE_MAP: Record<
     className: 'bg-amber-50 text-amber-800 border-amber-200',
     icon: Coins,
   },
+  INCOME: {
+    className: 'bg-teal-50 text-teal-700 border-teal-200',
+    icon: Banknote,
+  },
+  QUICK_INCOME: {
+    className: 'bg-teal-50 text-teal-700 border-teal-200',
+    icon: Banknote,
+  },
 };
 
 export const DailyLedgerPage: React.FC = () => {
@@ -166,13 +178,21 @@ export const DailyLedgerPage: React.FC = () => {
   const [expenseError, setExpenseError] = useState<string | null>(null);
   const [isSavingExpense, setIsSavingExpense] = useState<boolean>(false);
 
+  const [isIncomeModalOpen, setIsIncomeModalOpen] = useState<boolean>(false);
+  const [incomeTitle, setIncomeTitle] = useState<string>('');
+  const [incomeAmount, setIncomeAmount] = useState<string>('');
+  const [incomeNote, setIncomeNote] = useState<string>('');
+  const [incomeError, setIncomeError] = useState<string | null>(null);
+  const [isSavingIncome, setIsSavingIncome] = useState<boolean>(false);
+
   const [exchangeInvoice, setExchangeInvoice] = useState<DailyLedgerInflowRow | null>(null);
   const [selectedPurchaseIds, setSelectedPurchaseIds] = useState<string[]>([]);
   const [exchangeError, setExchangeError] = useState<string | null>(null);
   const [isLinkingExchange, setIsLinkingExchange] = useState<boolean>(false);
 
   const [unlinkTarget, setUnlinkTarget] = useState<{
-    barcodeInvoiceId: string;
+    invoiceId: string;
+    invoiceSource: 'BARCODE_SALE' | 'SCRAP_SALE';
     invoiceNumber: string;
     scrapAmount: number;
   } | null>(null);
@@ -180,13 +200,61 @@ export const DailyLedgerPage: React.FC = () => {
   const [unlinkError, setUnlinkError] = useState<string | null>(null);
   const [isUnlinkingExchange, setIsUnlinkingExchange] = useState<boolean>(false);
 
+  // Cumulative Receivables state + modal
+  const [receivablesTotal, setReceivablesTotal] = useState<number>(0);
+  const [isReceivablesLoading, setIsReceivablesLoading] = useState<boolean>(false);
+  const [isReceivablesModalOpen, setIsReceivablesModalOpen] = useState<boolean>(false);
+  const [receivablesSearch, setReceivablesSearch] = useState<string>('');
+  const [receivablesList, setReceivablesList] = useState<ReceivableItem[]>([]);
+  const [receivablesError, setReceivablesError] = useState<string | null>(null);
+  const [activeSettleKey, setActiveSettleKey] = useState<string | null>(null);
+  const [settleAmountInput, setSettleAmountInput] = useState<string>('');
+  const [settleNoteInput, setSettleNoteInput] = useState<string>('');
+  const [settleError, setSettleError] = useState<string | null>(null);
+  const [isSettling, setIsSettling] = useState<boolean>(false);
+
   const abortRef = useRef<AbortController | null>(null);
+  const receivablesAbortRef = useRef<AbortController | null>(null);
 
   const showToast = useCallback((type: 'success' | 'error', text: string) => {
     setToast({ type, text });
     window.setTimeout(() => {
       setToast((curr) => (curr?.text === text ? null : curr));
     }, 4000);
+  }, []);
+
+  const fetchReceivablesSummary = useCallback(async () => {
+    try {
+      const res = await DailyLedgerService.getReceivables();
+      setReceivablesTotal(Number(res.totalRemaining ?? 0));
+    } catch {
+      // Keep previous total silently if summary refresh fails
+    }
+  }, []);
+
+  const fetchReceivablesList = useCallback(async (searchQuery?: string) => {
+    receivablesAbortRef.current?.abort();
+    const controller = new AbortController();
+    receivablesAbortRef.current = controller;
+
+    setIsReceivablesLoading(true);
+    setReceivablesError(null);
+
+    try {
+      const res = await DailyLedgerService.getReceivables(searchQuery, controller.signal);
+      if (controller.signal.aborted) return;
+      setReceivablesList(res.items);
+      if (!searchQuery?.trim()) {
+        setReceivablesTotal(Number(res.totalRemaining ?? 0));
+      }
+    } catch (err: unknown) {
+      if (axios.isCancel(err) || controller.signal.aborted) return;
+      setReceivablesError(extractErrorMessage(err, 'تعذر جلب قائمة العملاء المدينين'));
+    } finally {
+      if (!controller.signal.aborted) {
+        setIsReceivablesLoading(false);
+      }
+    }
   }, []);
 
   const fetchBook = useCallback(async (dateToLoad: string) => {
@@ -212,11 +280,32 @@ export const DailyLedgerPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void fetchBook(selectedDate);
+    const t = window.setTimeout(() => {
+      void fetchBook(selectedDate);
+    }, 0);
     return () => {
+      window.clearTimeout(t);
       abortRef.current?.abort();
     };
   }, [selectedDate, fetchBook]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      void fetchReceivablesSummary();
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [fetchReceivablesSummary]);
+
+  useEffect(() => {
+    if (!isReceivablesModalOpen) return;
+    const t = window.setTimeout(() => {
+      void fetchReceivablesList(receivablesSearch);
+    }, 250);
+    return () => {
+      window.clearTimeout(t);
+      receivablesAbortRef.current?.abort();
+    };
+  }, [isReceivablesModalOpen, receivablesSearch, fetchReceivablesList]);
 
   const quickPresets = useMemo(
     () => [
@@ -263,17 +352,67 @@ export const DailyLedgerPage: React.FC = () => {
     setRemainingError(null);
 
     try {
-      await DailyLedgerService.setBarcodeRemaining(remainingTarget.id, {
-        remainingAmount: parseFloat(parsed.toFixed(2)),
-        remainingNote: remainingNoteInput.trim(),
-      });
+      const amountFixed = parseFloat(parsed.toFixed(2));
+      const noteTrimmed = remainingNoteInput.trim();
+      if (remainingTarget.source === 'SCRAP_SALE') {
+        await DailyLedgerService.setScrapRemaining(remainingTarget.id, amountFixed, noteTrimmed);
+      } else {
+        await DailyLedgerService.setBarcodeRemaining(remainingTarget.id, {
+          remainingAmount: amountFixed,
+          remainingNote: noteTrimmed,
+        });
+      }
       setRemainingTarget(null);
       showToast('success', 'تم تحديث الباقي والملحوظة وإعادة حساب الكاش المدفوع بنجاح');
-      await fetchBook(selectedDate);
+      await Promise.all([fetchBook(selectedDate), fetchReceivablesSummary()]);
     } catch (err: unknown) {
       setRemainingError(extractErrorMessage(err, 'تعذر حفظ المبلغ المتبقي'));
     } finally {
       setIsSavingRemaining(false);
+    }
+  };
+
+  // --- Quick Income Modal handlers ---
+  const openIncomeModal = () => {
+    setIncomeTitle('');
+    setIncomeAmount('');
+    setIncomeNote('');
+    setIncomeError(null);
+    setIsIncomeModalOpen(true);
+  };
+
+  const handleSaveIncome = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSavingIncome) return;
+
+    const trimmedTitle = incomeTitle.trim();
+    const parsedAmount = Number(incomeAmount);
+
+    if (!trimmedTitle) {
+      setIncomeError('يرجى إدخال عنوان الدخل');
+      return;
+    }
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setIncomeError('يرجى إدخال مبلغ صحيح أكبر من صفر');
+      return;
+    }
+
+    setIsSavingIncome(true);
+    setIncomeError(null);
+
+    try {
+      await DailyLedgerService.addQuickIncome({
+        title: trimmedTitle,
+        amount: parseFloat(parsedAmount.toFixed(2)),
+        ...(incomeNote.trim() ? { note: incomeNote.trim() } : {}),
+      });
+      setIsIncomeModalOpen(false);
+      showToast('success', 'تم تسجيل الدخل وتوريده للخزنة بنجاح');
+      await fetchBook(selectedDate);
+    } catch (err: unknown) {
+      setIncomeError(extractErrorMessage(err, 'تعذر تسجيل الدخل'));
+    } finally {
+      setIsSavingIncome(false);
     }
   };
 
@@ -359,14 +498,22 @@ export const DailyLedgerPage: React.FC = () => {
 
     try {
       await DailyLedgerService.linkExchange(
-        exchangeInvoice.id,
-        selectedPurchaseIds,
-        true
+        exchangeInvoice.source === 'SCRAP_SALE'
+          ? {
+              scrapInvoiceId: exchangeInvoice.id,
+              scrapPurchaseIds: selectedPurchaseIds,
+              reverseScrapSafeOutflow: true,
+            }
+          : {
+              barcodeInvoiceId: exchangeInvoice.id,
+              scrapPurchaseIds: selectedPurchaseIds,
+              reverseScrapSafeOutflow: true,
+            }
       );
       setExchangeInvoice(null);
       setSelectedPurchaseIds([]);
       showToast('success', 'تم ربط الاستبدال واحتساب صافي الزيادة بنجاح');
-      await fetchBook(selectedDate);
+      await Promise.all([fetchBook(selectedDate), fetchReceivablesSummary()]);
     } catch (err: unknown) {
       setExchangeError(extractErrorMessage(err, 'تعذر ربط عملية الاستبدال'));
     } finally {
@@ -377,8 +524,9 @@ export const DailyLedgerPage: React.FC = () => {
   // --- Unlink Exchange Modal handlers ---
   const openUnlinkFromInvoice = (row: DailyLedgerInflowRow) => {
     setUnlinkTarget({
-      barcodeInvoiceId: row.id,
-      invoiceNumber: row.invoiceNumber,
+      invoiceId: row.id,
+      invoiceSource: row.source === 'SCRAP_SALE' ? 'SCRAP_SALE' : 'BARCODE_SALE',
+      invoiceNumber: row.invoiceNumber || '-',
       scrapAmount: row.exchangeScrapAmount || 0,
     });
     setReverseScrapSafeInflow(true);
@@ -388,12 +536,12 @@ export const DailyLedgerPage: React.FC = () => {
   const openUnlinkFromScrap = (scrapRow: DailyLedgerOutflowRow) => {
     const matchedInvoice = (book?.inflowRows || []).find(
       (inv) =>
-        inv.source === 'BARCODE_SALE' &&
+        (inv.source === 'BARCODE_SALE' || inv.source === 'SCRAP_SALE') &&
         Boolean(scrapRow.exchangeGroupId) &&
         inv.exchangeGroupId === scrapRow.exchangeGroupId
     );
     if (!matchedInvoice) {
-      showToast('error', 'لم يتم العثور على فاتورة الباركود المرتبطة بهذا الاستبدال في نفس اليوم');
+      showToast('error', 'لم يتم العثور على الفاتورة المرتبطة بهذا الاستبدال في نفس اليوم');
       return;
     }
     openUnlinkFromInvoice(matchedInvoice);
@@ -408,16 +556,80 @@ export const DailyLedgerPage: React.FC = () => {
 
     try {
       await DailyLedgerService.unlinkExchange(
-        unlinkTarget.barcodeInvoiceId,
-        reverseScrapSafeInflow
+        unlinkTarget.invoiceSource === 'SCRAP_SALE'
+          ? {
+              scrapInvoiceId: unlinkTarget.invoiceId,
+              reverseScrapSafeInflow,
+            }
+          : {
+              barcodeInvoiceId: unlinkTarget.invoiceId,
+              reverseScrapSafeInflow,
+            }
       );
       setUnlinkTarget(null);
       showToast('success', 'تم فك ربط الاستبدال وتحديث الدفتر والخزنة بنجاح');
-      await fetchBook(selectedDate);
+      await Promise.all([fetchBook(selectedDate), fetchReceivablesSummary()]);
     } catch (err: unknown) {
       setUnlinkError(extractErrorMessage(err, 'تعذر فك ربط الاستبدال'));
     } finally {
       setIsUnlinkingExchange(false);
+    }
+  };
+
+  // --- Receivables Modal & Settlement handlers ---
+  const openReceivablesModal = () => {
+    setReceivablesSearch('');
+    setActiveSettleKey(null);
+    setSettleError(null);
+    setIsReceivablesModalOpen(true);
+  };
+
+  const openSettleForm = (item: ReceivableItem) => {
+    const key = `${item.invoiceType}-${item.invoiceId}`;
+    setActiveSettleKey(key);
+    setSettleAmountInput(item.remainingAmount > 0 ? String(item.remainingAmount) : '');
+    setSettleNoteInput('');
+    setSettleError(null);
+  };
+
+  const handleConfirmSettle = async (e: React.FormEvent, item: ReceivableItem) => {
+    e.preventDefault();
+    if (isSettling) return;
+
+    const amount = Number(settleAmountInput);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > item.remainingAmount) {
+      setSettleError(
+        `قيمة السداد يجب أن تكون أكبر من 0 ولا تتجاوز ${formatCash(item.remainingAmount)} ج.م`
+      );
+      return;
+    }
+
+    setIsSettling(true);
+    setSettleError(null);
+
+    try {
+      await DailyLedgerService.settleReceivable({
+        invoiceId: item.invoiceId,
+        invoiceType: item.invoiceType,
+        amount: parseFloat(amount.toFixed(2)),
+        ...(settleNoteInput.trim() ? { note: settleNoteInput.trim() } : {}),
+      });
+      setActiveSettleKey(null);
+      setSettleAmountInput('');
+      setSettleNoteInput('');
+      showToast(
+        'success',
+        `تم تسجيل سداد ${formatCash(amount)} ج.م للفاتورة #${item.invoiceNumber} بنجاح`
+      );
+      await Promise.all([
+        fetchReceivablesList(receivablesSearch),
+        fetchReceivablesSummary(),
+        fetchBook(selectedDate),
+      ]);
+    } catch (err: unknown) {
+      setSettleError(extractErrorMessage(err, 'تعذر تسجيل عملية السداد'));
+    } finally {
+      setIsSettling(false);
     }
   };
 
@@ -576,18 +788,30 @@ export const DailyLedgerPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={openReceivablesModal}
+          className="text-right bg-white rounded-xl border border-amber-200/80 shadow-sm p-5 flex items-center justify-between gap-3 hover:border-amber-400 hover:shadow-md transition-all cursor-pointer group"
+        >
           <div>
-            <p className="text-xs font-bold text-gray-500">إجمالي الآجل / الباقي</p>
-            <p className="text-2xl font-black text-amber-700 mt-1 tabular-nums" dir="ltr">
-              {formatCash(summary.totalRemainingAmount)}
+            <p className="text-xs font-bold text-gray-500 flex items-center gap-1">
+              <span>إجمالي الآجل / الباقي</span>
+              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded">
+                تراكمي
+              </span>
             </p>
-            <p className="text-[11px] font-semibold text-gray-400 mt-0.5">ج.م</p>
+            <p className="text-2xl font-black text-amber-700 mt-1 tabular-nums" dir="ltr">
+              {formatCash(receivablesTotal)}
+            </p>
+            <p className="text-[11px] font-bold text-amber-700/90 mt-0.5 inline-flex items-center gap-0.5 group-hover:underline">
+              <span>عرض وسداد الديون</span>
+              <ChevronLeft size={13} />
+            </p>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <Clock size={24} />
           </div>
-        </div>
+        </button>
 
         <div className="bg-white rounded-xl border border-amber-200/80 shadow-sm p-5 flex items-center justify-between gap-3">
           <div>
@@ -612,7 +836,7 @@ export const DailyLedgerPage: React.FC = () => {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* RIGHT COLUMN: INFLOW (الداخل) */}
         <section className="xl:col-span-7 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100 bg-emerald-50/40 flex items-center justify-between gap-3">
+          <div className="px-5 py-4 border-b border-gray-100 bg-emerald-50/40 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-lg bg-emerald-100/80 text-emerald-700">
                 <ArrowDownLeft size={18} />
@@ -620,13 +844,23 @@ export const DailyLedgerPage: React.FC = () => {
               <div>
                 <h2 className="text-base font-black text-charcoal">الداخل (IN)</h2>
                 <p className="text-xs text-gray-500 font-medium">
-                  مبيعات الباركود، بيع الكسر، ومبيعات السبائك
+                  مبيعات الباركود، بيع الكسر، السبائك، والدخل السريع
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-xs font-bold text-gray-600 tabular-nums">
-              {inflowRows.length} حركة
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-xs font-bold text-gray-600 tabular-nums">
+                {inflowRows.length} حركة
+              </span>
+              <button
+                type="button"
+                onClick={openIncomeModal}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              >
+                <Plus size={16} />
+                <span>تسجيل دخل</span>
+              </button>
+            </div>
           </div>
 
           <div className="p-4 sm:p-5 space-y-5 bg-slate-50/50">
@@ -643,7 +877,60 @@ export const DailyLedgerPage: React.FC = () => {
               inflowRows.map((row) => {
                 const badgeMeta = SOURCE_BADGE_MAP[row.source] || SOURCE_BADGE_MAP.BARCODE_SALE;
                 const BadgeIcon = badgeMeta.icon;
-                const isBarcode = row.source === 'BARCODE_SALE';
+                const isQuickIncome =
+                  row.source === 'QUICK_INCOME' || row.source === 'INCOME';
+                const canManageRemainingOrExchange =
+                  row.source === 'BARCODE_SALE' || row.source === 'SCRAP_SALE';
+
+                if (isQuickIncome) {
+                  const displayTitle =
+                    row.title || row.reason || row.items?.[0]?.title || row.sourceLabel || 'دخل سريع';
+                  const displayNote = row.note || row.remainingNote || '';
+                  const displayAmount = Number(row.paidAmount || row.totalAmount || row.amount || 0);
+
+                  return (
+                    <article
+                      key={`${row.source}-${row.id}`}
+                      className="rounded-2xl border border-teal-200/90 bg-white shadow-sm p-4 sm:p-5 transition-all hover:shadow-md space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${badgeMeta.className}`}
+                          >
+                            <BadgeIcon size={13} />
+                            <span>دخل سريع</span>
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 tabular-nums">
+                          <Clock size={13} className="text-gray-400" />
+                          {formatCairoTime(row.createdAt)}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <p className="font-bold text-charcoal text-sm">{displayTitle}</p>
+                          {displayNote && displayNote !== displayTitle && (
+                            <p className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
+                              {displayNote}
+                            </p>
+                          )}
+                          <p className="text-xs text-gray-500">
+                            بواسطة: <strong className="text-gray-700">{row.actionBy || '-'}</strong>
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 rounded-xl bg-emerald-50/80 border border-emerald-200 px-3.5 py-2 text-left">
+                          <span className="block text-[11px] font-medium text-emerald-700">المبلغ</span>
+                          <span className="block font-black text-emerald-800 text-base tabular-nums whitespace-nowrap" dir="ltr">
+                            +{formatCash(displayAmount)} ج.م
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
 
                 return (
                   <article
@@ -799,8 +1086,8 @@ export const DailyLedgerPage: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Actions for BARCODE_SALE only */}
-                    {isBarcode && (
+                    {/* Actions for BARCODE_SALE and SCRAP_SALE */}
+                    {canManageRemainingOrExchange && (
                       <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
                         <button
                           type="button"
@@ -1172,17 +1459,99 @@ export const DailyLedgerPage: React.FC = () => {
         </form>
       </ModalShell>
 
-      {/* Modal 3: Link Exchange (Barcode Invoice <-> Scrap Purchase) */}
+      {/* Modal 2.5: Quick Income */}
+      <ModalShell
+        isOpen={isIncomeModalOpen}
+        onClose={() => !isSavingIncome && setIsIncomeModalOpen(false)}
+        title="تسجيل دخل سريع"
+      >
+        <form onSubmit={handleSaveIncome} noValidate className="space-y-4">
+          {incomeError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{incomeError}</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-bold text-charcoal">عنوان الدخل *</label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={incomeTitle}
+              onChange={(e) => {
+                setIncomeTitle(e.target.value);
+                setIncomeError(null);
+              }}
+              placeholder="مثال: تحصيل خارجي / إيراد متنوع..."
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-bold text-charcoal">المبلغ (ج.م) *</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              inputMode="decimal"
+              required
+              value={incomeAmount}
+              onChange={(e) => {
+                setIncomeAmount(e.target.value);
+                setIncomeError(null);
+              }}
+              onWheel={(e) => e.currentTarget.blur()}
+              placeholder="0.00"
+              dir="ltr"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 font-black text-lg text-center tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-bold text-charcoal">ملاحظة (اختياري)</label>
+            <textarea
+              rows={2}
+              value={incomeNote}
+              onChange={(e) => setIncomeNote(e.target.value)}
+              placeholder="تفاصيل إضافية عن الدخل..."
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            />
+          </div>
+
+          <div className="flex gap-3 pt-2 border-t border-gray-100">
+            <button
+              type="button"
+              disabled={isSavingIncome}
+              onClick={() => setIsIncomeModalOpen(false)}
+              className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 cursor-pointer disabled:opacity-50"
+            >
+              إلغاء
+            </button>
+            <button
+              type="submit"
+              disabled={isSavingIncome}
+              className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {isSavingIncome ? <Loader2 size={16} className="animate-spin" /> : <Banknote size={16} />}
+              <span>{isSavingIncome ? 'جاري التسجيل...' : 'حفظ الدخل'}</span>
+            </button>
+          </div>
+        </form>
+      </ModalShell>
+
+      {/* Modal 3: Link Exchange (Barcode / Scrap Invoice <-> Scrap Purchase) */}
       <ModalShell
         isOpen={Boolean(exchangeInvoice)}
         onClose={() => !isLinkingExchange && setExchangeInvoice(null)}
-        title="ربط استبدال (كسر مقابل باركود)"
+        title="ربط استبدال (كسر مقابل باركود / كسر)"
       >
         {exchangeInvoice && (
           <form onSubmit={handleConfirmLinkExchange} className="space-y-4">
             <div className="rounded-xl bg-purple-50/70 border border-purple-200 p-3.5 text-sm space-y-1">
               <p className="font-bold text-purple-900">
-                فاتورة الباركود:{' '}
+                {exchangeInvoice.source === 'SCRAP_SALE' ? 'فاتورة بيع كسر:' : 'فاتورة الباركود:'}{' '}
                 <span className="font-mono" dir="ltr">
                   #{exchangeInvoice.invoiceNumber}
                 </span>
@@ -1340,7 +1709,7 @@ export const DailyLedgerPage: React.FC = () => {
           <form onSubmit={handleConfirmUnlinkExchange} className="space-y-4">
             <div className="rounded-xl bg-orange-50 border border-orange-200 p-4 text-sm space-y-1.5 text-orange-900">
               <p className="font-bold">
-                فاتورة الباركود:{' '}
+                {unlinkTarget.invoiceSource === 'SCRAP_SALE' ? 'فاتورة بيع كسر:' : 'فاتورة الباركود:'}{' '}
                 <span className="font-mono" dir="ltr">
                   #{unlinkTarget.invoiceNumber}
                 </span>
@@ -1399,6 +1768,241 @@ export const DailyLedgerPage: React.FC = () => {
             </div>
           </form>
         )}
+      </ModalShell>
+
+      {/* Modal 5: Cumulative Receivables Management & Settlement */}
+      <ModalShell
+        isOpen={isReceivablesModalOpen}
+        onClose={() => !isSettling && setIsReceivablesModalOpen(false)}
+        title="إدارة وسداد الديون (الآجل التراكمي)"
+        maxWidthClass="max-w-3xl"
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 border border-amber-200 p-3.5">
+            <div>
+              <p className="text-xs font-bold text-amber-800">إجمالي الآجل التراكمي من أول يوم</p>
+              <p className="text-2xl font-black text-amber-900 tabular-nums mt-0.5" dir="ltr">
+                {formatCash(receivablesTotal)} ج.م
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void fetchReceivablesList(receivablesSearch)}
+              disabled={isReceivablesLoading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100/60 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isReceivablesLoading ? 'animate-spin' : ''} />
+              <span>تحديث</span>
+            </button>
+          </div>
+
+          <div className="relative">
+            <Search
+              size={16}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            />
+            <input
+              type="text"
+              value={receivablesSearch}
+              onChange={(e) => setReceivablesSearch(e.target.value)}
+              placeholder="بحث باسم العميل، رقم الهاتف، أو رقم الفاتورة..."
+              className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400"
+            />
+          </div>
+
+          {receivablesError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{receivablesError}</span>
+            </div>
+          )}
+
+          {isReceivablesLoading ? (
+            <div className="p-10 flex flex-col items-center justify-center gap-2 text-gray-400">
+              <Loader2 size={28} className="animate-spin text-amber-500" />
+              <span className="text-sm font-semibold">جاري جلب العملاء المدينين...</span>
+            </div>
+          ) : receivablesList.length === 0 ? (
+            <div className="p-10 text-center rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-500">
+              {receivablesSearch.trim()
+                ? 'لا توجد نتائج مطابقة للبحث'
+                : 'لا توجد أي أرصدة آجلة مستحقة حالياً'}
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[55vh] overflow-y-auto pl-1">
+              {receivablesList.map((item) => {
+                const rowKey = `${item.invoiceType}-${item.invoiceId}`;
+                const isActive = activeSettleKey === rowKey;
+                const isScrap = item.invoiceType === 'SCRAP_SALE';
+
+                return (
+                  <div
+                    key={rowKey}
+                    className={`rounded-xl border p-4 space-y-3 transition-colors ${
+                      isActive
+                        ? 'border-amber-400 bg-amber-50/40'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${
+                              isScrap
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            }`}
+                          >
+                            {isScrap ? 'كسر' : 'باركود'}
+                          </span>
+                          <span className="font-mono text-xs font-black text-charcoal bg-gray-100 px-2 py-0.5 rounded tabular-nums" dir="ltr">
+                            #{item.invoiceNumber}
+                          </span>
+                          <span className="font-bold text-sm text-charcoal truncate">
+                            {item.customerName}
+                          </span>
+                        </div>
+
+                        {item.customerPhone && (
+                          <p className="text-xs text-gray-500 flex items-center gap-1 tabular-nums" dir="ltr">
+                            <Phone size={12} className="text-gray-400" />
+                            <span>{item.customerPhone}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      {!isActive && (
+                        <button
+                          type="button"
+                          onClick={() => openSettleForm(item)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0"
+                        >
+                          <Banknote size={14} />
+                          <span>سداد</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-xs">
+                      <div className="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-2">
+                        <span className="block text-gray-400">الإجمالي</span>
+                        <span className="block font-black text-charcoal tabular-nums mt-0.5" dir="ltr">
+                          {formatCash(item.totalAmount)}
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2.5 py-2">
+                        <span className="block text-emerald-700">المدفوع</span>
+                        <span className="block font-black text-emerald-700 tabular-nums mt-0.5" dir="ltr">
+                          {formatCash(item.paidAmount)}
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2">
+                        <span className="block text-amber-700">المتبقي</span>
+                        <span className="block font-black text-amber-900 tabular-nums mt-0.5" dir="ltr">
+                          {formatCash(item.remainingAmount)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {item.remainingNote && (
+                      <div className="flex items-start gap-1.5 text-xs font-semibold text-amber-900 bg-amber-50/70 border border-amber-200/70 px-2.5 py-1.5 rounded-lg">
+                        <StickyNote size={13} className="shrink-0 mt-0.5 text-amber-600" />
+                        <span>{item.remainingNote}</span>
+                      </div>
+                    )}
+
+                    {isActive && (
+                      <form
+                        onSubmit={(e) => void handleConfirmSettle(e, item)}
+                        className="pt-3 border-t border-amber-200/80 space-y-3"
+                      >
+                        {settleError && (
+                          <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-1.5">
+                            <AlertCircle size={14} className="shrink-0" />
+                            <span>{settleError}</span>
+                          </div>
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <label className="text-xs font-bold text-charcoal">
+                                قيمة السداد (ج.م) *
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSettleAmountInput(String(item.remainingAmount));
+                                  setSettleError(null);
+                                }}
+                                className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                              >
+                                سداد كامل المتبقي
+                              </button>
+                            </div>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0.01"
+                              max={item.remainingAmount}
+                              inputMode="decimal"
+                              required
+                              autoFocus
+                              value={settleAmountInput}
+                              onChange={(e) => {
+                                setSettleAmountInput(e.target.value);
+                                setSettleError(null);
+                              }}
+                              onWheel={(e) => e.currentTarget.blur()}
+                              dir="ltr"
+                              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-black text-sm text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="block text-xs font-bold text-charcoal">
+                              ملاحظة السداد (اختياري)
+                            </label>
+                            <input
+                              type="text"
+                              value={settleNoteInput}
+                              onChange={(e) => setSettleNoteInput(e.target.value)}
+                              placeholder="مثال: سداد دفعة نقدية..."
+                              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            disabled={isSettling}
+                            onClick={() => {
+                              setActiveSettleKey(null);
+                              setSettleError(null);
+                            }}
+                            className="px-4 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 cursor-pointer disabled:opacity-50"
+                          >
+                            إلغاء
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={isSettling}
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {isSettling ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+                            <span>{isSettling ? 'جاري السداد...' : 'تأكيد السداد'}</span>
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </ModalShell>
     </div>
   );

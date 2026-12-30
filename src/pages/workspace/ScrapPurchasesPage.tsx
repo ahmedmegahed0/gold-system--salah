@@ -87,11 +87,15 @@ export const ScrapPurchasesPage: React.FC = () => {
     totalPrice: 0,
     notes: ''
   });
+  const [weightInput, setWeightInput] = useState<string>('');
+  const [totalPriceInput, setTotalPriceInput] = useState<string>('');
   const [submittingPurchase, setSubmittingPurchase] = useState(false);
 
   const openCreatePurchaseModal = () => {
     setEditingPurchaseId(null);
     setPurchasePayload({ customerName: '', customerPhone: '', karat: 21, weight: 0, totalPrice: 0, notes: '' });
+    setWeightInput('');
+    setTotalPriceInput('');
     setIsPurchaseModalOpen(true);
   };
 
@@ -105,7 +109,18 @@ export const ScrapPurchasesPage: React.FC = () => {
       totalPrice: purchase.totalPrice,
       notes: purchase.notes || ''
     });
+    setWeightInput(purchase.weight !== undefined && purchase.weight !== null ? String(purchase.weight) : '');
+    setTotalPriceInput(purchase.totalPrice !== undefined && purchase.totalPrice !== null ? String(purchase.totalPrice) : '');
     setIsPurchaseModalOpen(true);
+  };
+
+  const normalizeDecimalInput = (raw: string, maxDecimals: number): string | null => {
+    const normalized = raw
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/,/g, '.');
+    if (normalized === '') return '';
+    const regex = new RegExp(`^\\d*(\\.\\d{0,${maxDecimals}})?$`);
+    return regex.test(normalized) ? normalized : null;
   };
 
   const handlePurchaseSubmit = async (e: React.FormEvent) => {
@@ -114,21 +129,29 @@ export const ScrapPurchasesPage: React.FC = () => {
       alert('اسم الزبون مطلوب');
       return;
     }
-    if (purchasePayload.weight <= 0) {
+    const parsedWeight = parseFloat(weightInput);
+    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
       alert('الوزن يجب أن يكون أكبر من صفر');
       return;
     }
-    if (purchasePayload.totalPrice < 0) {
+    const parsedTotalPrice = totalPriceInput.trim() === '' ? 0 : parseFloat(totalPriceInput);
+    if (!Number.isFinite(parsedTotalPrice) || parsedTotalPrice < 0) {
       alert('السعر الإجمالي لا يمكن أن يكون بالسالب');
       return;
     }
 
+    const payloadToSend: CreateScrapPurchaseDto = {
+      ...purchasePayload,
+      weight: parsedWeight,
+      totalPrice: parsedTotalPrice,
+    };
+
     setSubmittingPurchase(true);
     try {
       if (editingPurchaseId) {
-        await updatePurchase(editingPurchaseId, purchasePayload);
+        await updatePurchase(editingPurchaseId, payloadToSend);
       } else {
-        await createPurchase(purchasePayload);
+        await createPurchase(payloadToSend);
       }
       setIsPurchaseModalOpen(false);
     } catch (err: any) {
@@ -417,12 +440,15 @@ export const ScrapPurchasesPage: React.FC = () => {
             <div className="col-span-2 sm:col-span-1">
               <label className="block text-sm font-bold text-charcoal mb-2">الوزن المشتري بالجرام *</label>
               <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={purchasePayload.weight || ''}
-                onChange={(e) => setPurchasePayload({ ...purchasePayload, weight: parseFloat(e.target.value) || 0 })}
-                className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent font-bold text-gold text-center"
+                type="text"
+                inputMode="decimal"
+                value={weightInput}
+                onChange={(e) => {
+                  const next = normalizeDecimalInput(e.target.value, 3);
+                  if (next !== null) setWeightInput(next);
+                }}
+                placeholder="مثال: 0.02"
+                className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent font-bold text-gold text-center tabular-nums"
                 dir="ltr"
                 required
               />
@@ -431,12 +457,15 @@ export const ScrapPurchasesPage: React.FC = () => {
             <div className="col-span-2 sm:col-span-1">
               <label className="block text-sm font-bold text-charcoal mb-2">المبلغ المدفوع كاش للزبون *</label>
               <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={purchasePayload.totalPrice || ''}
-                onChange={(e) => setPurchasePayload({ ...purchasePayload, totalPrice: parseFloat(e.target.value) || 0 })}
-                className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent font-bold text-charcoal text-center"
+                type="text"
+                inputMode="decimal"
+                value={totalPriceInput}
+                onChange={(e) => {
+                  const next = normalizeDecimalInput(e.target.value, 2);
+                  if (next !== null) setTotalPriceInput(next);
+                }}
+                placeholder="0.00"
+                className="w-full py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent font-bold text-charcoal text-center tabular-nums"
                 dir="ltr"
                 required
               />
